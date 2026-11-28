@@ -23,6 +23,8 @@ export interface PyCodeDef {
 export interface FeatureDef {
   name: string;
   dtype: string;
+  description?: string | null;
+  request?: boolean;
 }
 
 export interface LookupInfo {
@@ -31,14 +33,47 @@ export interface LookupInfo {
   default?: string | number | boolean | null;
 }
 
+export interface DecisionQuestionDef {
+  name: string;
+  question: string;
+  kind?: "choice" | "boolean" | "score" | string;
+  options?: Record<string, string>;
+  state?: string[];
+  model?: string;
+}
+
+export interface DecisionDef {
+  provider?: string;
+  base_url?: string;
+  model?: string;
+  questions?: DecisionQuestionDef[];
+  state_features?: string[];
+  timeout_ms?: number;
+  max_cost_usd?: number;
+}
+
+export interface PolicyRuleDef {
+  action: string;
+  when?: unknown;
+  description?: string;
+}
+
+export interface PolicyDef {
+  name?: string;
+  version: number;
+  fallback: string;
+  rules: PolicyRuleDef[];
+}
+
 export interface ExtractorDef {
   name: string;
   inputs: string[];
   outputs: string[];
   deps: string[];
   pycode?: PyCodeDef;
-  kind?: "PY_FUNC" | "LOOKUP";
+  kind?: "PY_FUNC" | "LOOKUP" | "DECISION";
   lookup_info?: LookupInfo;
+  decision?: DecisionDef;
 }
 
 export interface FeaturesetSpec {
@@ -46,6 +81,8 @@ export interface FeaturesetSpec {
   features: FeatureDef[];
   extractors: ExtractorDef[];
   pycode?: PyCodeDef;
+  policies?: PolicyDef[];
+  record_mode?: string;
 }
 
 export interface FeaturesetRecord {
@@ -363,4 +400,186 @@ export interface DependentsResponse {
   kind: string;
   name: string;
   dependents: DependentRecord[];
+}
+
+// Decisions (Phase 6)
+export type DecisionStatus = "ok" | "fallback" | "error" | "external" | string;
+
+export interface DecisionRecord {
+  decision_id: string;
+  featureset: string;
+  entity_id: string;
+  decided_at: string;
+  replica_id: string;
+  state: string;
+  state_hash: string;
+  renderer_version: number;
+  feature_versions: string;
+  questions_hash: string;
+  model_alias: string;
+  model_version: string;
+  judgments: string;
+  policy_version: number;
+  rule_fired: string;
+  action: string;
+  status: DecisionStatus;
+  latency_ms: number;
+  cost_usd?: number | null;
+  idempotency_key?: string | null;
+}
+
+export interface DecisionOutcomeRecord {
+  outcome_id: string;
+  decision_id?: string | null;
+  featureset: string;
+  entity_id: string;
+  outcome: string;
+  value?: number | null;
+  occurred_at: string;
+  recorded_at: string;
+}
+
+export interface DecisionsListResponse {
+  decisions: DecisionRecord[];
+}
+
+export interface DecisionOutcomesForIdResponse {
+  decision_id: string;
+  outcomes: DecisionOutcomeRecord[];
+}
+
+export interface DecisionOutcomesListResponse {
+  outcomes: DecisionOutcomeRecord[];
+}
+
+export interface ReliabilityBin {
+  bin_index: number;
+  lower: number;
+  upper: number;
+  count: number;
+  positives: number;
+  mean_predicted: number | null;
+  empirical_rate: number | null;
+}
+
+export interface CalibrationMetrics {
+  count: number;
+  positives: number;
+  brier_score: number | null;
+  ece: number | null;
+  bins: ReliabilityBin[];
+}
+
+export interface CalibrationReport {
+  featureset: string | null;
+  question: string;
+  positive_outcome: string;
+  attached_count: number;
+  unattached_count: number;
+  overall: CalibrationMetrics;
+  by_model: Record<string, CalibrationMetrics>;
+}
+
+export interface BacktestRequest {
+  featureset: string;
+  mode: "policy" | "reask";
+  records?: DecisionRecord[];
+  from?: string;
+  to?: string;
+  limit?: number;
+  policy?: PolicyDef;
+  samples?: number;
+  model?: string;
+  provider?: string;
+}
+
+export interface BacktestItemResult {
+  decision_id: string;
+  entity_id: string;
+  decided_at: string;
+  live_action: string;
+  live_rule_fired: string;
+  candidate_action: string;
+  candidate_rule_fired: string;
+  changed: boolean;
+  action_counts?: Record<string, number>;
+  majority_share?: number;
+  change_label?: "model_change" | "within_noise" | "policy_change" | "unchanged" | string;
+  state_hash?: string;
+}
+
+export interface BacktestResponse {
+  featureset: string;
+  mode: string;
+  policy_version: number;
+  samples: number;
+  total: number;
+  changed: number;
+  transition_matrix?: Record<string, Record<string, number>>;
+  rows: BacktestItemResult[];
+}
+
+// Live service metrics (Prometheus scrape via /api/proxy/metrics)
+export interface ServiceMetricsSnapshot {
+  service: string;
+  reachable: boolean;
+  scrapedAt: string;
+  error?: string;
+  metrics: Record<string, number>;
+  series: Array<{
+    name: string;
+    labels: Record<string, string>;
+    value: number;
+  }>;
+}
+
+export interface LiveMetricsResponse {
+  scrapedAt: string;
+  services: ServiceMetricsSnapshot[];
+}
+
+// Benchmark runs explorer
+export interface BenchmarkCheck {
+  name: string;
+  compared: number;
+  mismatches: number;
+  samples?: unknown[];
+}
+
+export interface BenchmarkNodeGroup {
+  capacity_type?: string;
+  count?: number;
+  instance_type?: string;
+}
+
+export interface BenchmarkRunSummary {
+  id: string;
+  filename: string;
+  target: "local" | "aws";
+  timestamp: string;
+  workload: string;
+  profile: string;
+  gitSha: string;
+  gitDirty: boolean;
+  passed: boolean;
+  alertsFired: string[];
+  errors: string[];
+  checks: BenchmarkCheck[];
+  metrics: Record<string, number>;
+  host: {
+    target?: string;
+    region?: string;
+    batch?: string;
+    cpus?: number;
+    mem_gib?: number;
+    kernel?: string;
+    nodes?: Record<string, BenchmarkNodeGroup>;
+  };
+}
+
+export interface BenchmarksResponse {
+  enabled: boolean;
+  runsDirLabel: string;
+  runs: BenchmarkRunSummary[];
+  message?: string;
 }

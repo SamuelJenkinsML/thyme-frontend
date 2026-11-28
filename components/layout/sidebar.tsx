@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { LayoutDashboard, BookOpen, FolderOpen, GitBranch, Search, Activity, Database, Monitor, LogOut, Play } from "lucide-react";
+import { LayoutDashboard, BookOpen, FolderOpen, GitBranch, Search, Activity, Database, Monitor, LogOut, Play, Scale, Gauge } from "lucide-react";
 import { ThymeMascot } from "@/components/landing/thyme-mascot";
 import { CommandPaletteTrigger } from "@/components/shared/command-palette-trigger";
 import { cn } from "@/lib/utils";
@@ -13,11 +13,13 @@ const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/catalog", label: "Catalog", icon: BookOpen },
   { href: "/catalog/projects", label: "Projects", icon: FolderOpen },
+  { href: "/decisions", label: "Decisions", icon: Scale },
   { href: "/lineage", label: "Lineage", icon: GitBranch },
   { href: "/inspect", label: "Inspect", icon: Search },
   { href: "/jobs", label: "Jobs", icon: Activity },
   { href: "/query-runs", label: "Query Runs", icon: Play },
   { href: "/sources", label: "Sources", icon: Database },
+  { href: "/benchmarks", label: "Benchmarks", icon: Gauge },
   { href: "/monitoring", label: "Monitoring", icon: Monitor },
 ];
 
@@ -25,6 +27,7 @@ interface ServiceHealth {
   name: string;
   port: number;
   url: string;
+  method: "GET" | "HEAD";
   healthy: boolean | null;
 }
 
@@ -32,8 +35,8 @@ export function Sidebar() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const [services, setServices] = useState<ServiceHealth[]>([
-    { name: "definition-service", port: 8080, url: "/api/proxy/featuresets", healthy: null },
-    { name: "query-server", port: 8081, url: "/api/proxy/features", healthy: null },
+    { name: "definition-service", port: 8080, url: "/api/proxy/featuresets", method: "HEAD", healthy: null },
+    { name: "query-server", port: 8081, url: "/api/proxy/query-health", method: "GET", healthy: null },
   ]);
 
   useEffect(() => {
@@ -41,7 +44,7 @@ export function Sidebar() {
       const results = await Promise.all(
         services.map(async (svc) => {
           try {
-            const res = await fetch(svc.url, { method: "HEAD" });
+            const res = await fetch(svc.url, { method: svc.method });
             return { ...svc, healthy: res.ok || res.status === 405 };
           } catch {
             return { ...svc, healthy: false };

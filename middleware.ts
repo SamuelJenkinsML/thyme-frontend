@@ -20,11 +20,15 @@ export const config = {
   matcher: [
     "/dashboard/:path*",
     "/catalog/:path*",
+    "/decisions/:path*",
+    "/benchmarks/:path*",
+    "/lineage/:path*",
     "/inspect/:path*",
     "/jobs/:path*",
     "/query-runs/:path*",
     "/sources/:path*",
     "/monitoring/:path*",
     "/api/proxy/:path*",
+    "/api/benchmarks/:path*",
   ],
 };
