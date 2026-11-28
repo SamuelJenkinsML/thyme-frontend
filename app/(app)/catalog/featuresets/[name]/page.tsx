@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { fetchFeaturesets } from "@/lib/api/definition";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ActivitySection } from "@/components/catalog/featureset-detail/activity-section";
+import { DecisionsSection } from "@/components/catalog/featureset-detail/decisions-section";
 import { ExamplesSection } from "@/components/catalog/featureset-detail/examples-section";
 import { ExtractorsSection } from "@/components/catalog/featureset-detail/extractors-section";
 import { FavoriteToggle } from "@/components/catalog/favorite-toggle";
@@ -30,10 +31,14 @@ export default async function FeaturesetDetailPage({ params }: Props) {
 
   const features = fs.spec.features ?? [];
   const extractors = fs.spec.extractors ?? [];
+  const hasDecisions =
+    extractors.some((e) => e.kind === "DECISION" || Boolean(e.decision)) ||
+    (fs.spec.policies?.length ?? 0) > 0;
 
   const sections = [
     { id: "overview", label: "Overview" },
     { id: "schema", label: "Schema" },
+    ...(hasDecisions ? [{ id: "decisions", label: "Decisions" }] : []),
     { id: "versions", label: "Versions" },
     { id: "lineage", label: "Lineage" },
     { id: "used-by", label: "Used by" },
@@ -79,6 +84,7 @@ export default async function FeaturesetDetailPage({ params }: Props) {
         <main className="flex-1 space-y-8">
           <OverviewSection fs={fs} />
           <SchemaSection features={features} />
+          <DecisionsSection fs={fs} />
           <VersionsSection featuresetName={fs.name} />
           <LineageSection featuresetName={fs.name} />
           <UsedBySection featuresetName={fs.name} />
