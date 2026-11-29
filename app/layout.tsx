@@ -29,10 +29,14 @@ const newsreader = Newsreader({
   weight: ["400", "500", "600"],
 });
 
+const isProductionDeploy = process.env.VERCEL_ENV === "production";
+
 export const metadata: Metadata = {
   title: "Thyme — The Streaming Feature Platform",
   description:
     "Define features in Python, serve them in real-time with a Rust engine. Thyme eliminates training/serving skew with point-in-time correct feature computation.",
+  // Keep Vercel develop/PR preview deployments out of search engines before launch.
+  robots: isProductionDeploy ? undefined : { index: false, follow: false },
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
