@@ -1,0 +1,57 @@
+{
+  "$schema": "Thyme Botanical Blueprint visual tokens — single source for web explainers, MDX diagrams, and headless social exports.",
+  "light": {
+    "bg": "#f4efe2",
+    "bgRaised": "#faf7ef",
+    "bgSunken": "#ebe4d1",
+    "gridMinor": "rgba(31, 61, 19, 0.055)",
+    "gridMajor": "rgba(31, 61, 19, 0.13)",
+    "ink": "#1f3d13",
+    "inkDim": "#4b6140",
+    "inkFaint": "#9aa88f",
+    "rule": "rgba(31, 61, 19, 0.18)",
+    "stream": "#2e5a1c",
+    "streamSoft": "rgba(107, 155, 55, 0.16)",
+    "leaf": "#6b9b37",
+    "decision": "#b45309",
+    "decisionSoft": "rgba(180, 83, 9, 0.14)",
+    "memory": "#0f766e",
+    "memorySoft": "rgba(15, 118, 110, 0.14)",
+    "policy": "#657d1f",
+    "policySoft": "rgba(181, 189, 61, 0.22)",
+    "risk": "#b91c1c",
+    "riskSoft": "rgba(185, 28, 28, 0.13)"
+  },
+  "dark": {
+    "bg": "#0d1710",
+    "bgRaised": "#132218",
+    "bgSunken": "#09110c",
+    "gridMinor": "rgba(181, 189, 61, 0.05)",
+    "gridMajor": "rgba(181, 189, 61, 0.12)",
+    "ink": "#eef2e6",
+    "inkDim": "#9db09a",
+    "inkFaint": "#4b5d49",
+    "rule": "rgba(238, 242, 230, 0.14)",
+    "stream": "#7bc043",
+    "streamSoft": "rgba(123, 192, 67, 0.16)",
+    "leaf": "#84cc4a",
+    "decision": "#f59e0b",
+    "decisionSoft": "rgba(245, 158, 11, 0.16)",
+    "memory": "#2dd4bf",
+    "memorySoft": "rgba(45, 212, 191, 0.15)",
+    "policy": "#c8d44b",
+    "policySoft": "rgba(200, 212, 75, 0.16)",
+    "risk": "#f87171",
+    "riskSoft": "rgba(248, 113, 113, 0.16)"
+  },
+  "type": {
+    "display": "var(--font-newsreader), Georgia, serif",
+    "body": "var(--font-dm-sans), system-ui, sans-serif",
+    "mono": "var(--font-geist-mono), ui-monospace, monospace"
+  },
+  "motion": {
+    "drawSeconds": 0.75,
+    "beatAutoAdvanceMs": 3800,
+    "dimOpacity": 0.28
+  }
+}

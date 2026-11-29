@@ -1,0 +1,1967 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-29T12:09:28.997877+00:00",
+  "environment": "local-validation",
+  "dataset": {
+    "name": "Sparkov Credit Card Fraud (fraudTest.csv)",
+    "url": "https://huggingface.co/SquareBracket/fraud_detection/resolve/e91915106796025f32b2477f5297fc391c366d2e/fraudTest.csv",
+    "sha256": "12d553ab19440c752d2531ee1af44bb64f12cc3d3839f1649f19e81c230545f0",
+    "held_out_after_unix": 1601510400,
+    "min_txn_30d": 5,
+    "seed": 42,
+    "n_fraud": 30,
+    "n_honest": 30
+  },
+  "leakage_check": {
+    "passed": true,
+    "rows_evaluated": 281491,
+    "frauds": 906,
+    "max_single_rule_f1": 0.45,
+    "worst_single_rule_name": "amount > 500",
+    "worst_single_rule_f1": 0.2203,
+    "rules": [
+      {
+        "name": "amount > 300",
+        "kind": "single",
+        "tp": 574,
+        "fp": 5495,
+        "fn": 332,
+        "precision": 0.0946,
+        "recall": 0.6336,
+        "f1": 0.1646
+      },
+      {
+        "name": "amount > 500",
+        "kind": "single",
+        "tp": 426,
+        "fp": 2536,
+        "fn": 480,
+        "precision": 0.1438,
+        "recall": 0.4702,
+        "f1": 0.2203
+      },
+      {
+        "name": "spend_24h > 1000",
+        "kind": "single",
+        "tp": 616,
+        "fp": 16597,
+        "fn": 290,
+        "precision": 0.0358,
+        "recall": 0.6799,
+        "f1": 0.068
+      },
+      {
+        "name": "spend_24h > 1500",
+        "kind": "single",
+        "tp": 515,
+        "fp": 6066,
+        "fn": 391,
+        "precision": 0.0783,
+        "recall": 0.5684,
+        "f1": 0.1376
+      },
+      {
+        "name": "max_amount_24h > 500",
+        "kind": "single",
+        "tp": 649,
+        "fp": 12922,
+        "fn": 257,
+        "precision": 0.0478,
+        "recall": 0.7163,
+        "f1": 0.0897
+      },
+      {
+        "name": "amount_vs_30d_avg > 3.0",
+        "kind": "single",
+        "tp": 565,
+        "fp": 11849,
+        "fn": 341,
+        "precision": 0.0455,
+        "recall": 0.6236,
+        "f1": 0.0848
+      },
+      {
+        "name": "amount_vs_30d_avg > 5.0",
+        "kind": "single",
+        "tp": 415,
+        "fp": 4772,
+        "fn": 491,
+        "precision": 0.08,
+        "recall": 0.4581,
+        "f1": 0.1362
+      },
+      {
+        "name": "txn_count_1h >= 3",
+        "kind": "single",
+        "tp": 56,
+        "fp": 1634,
+        "fn": 850,
+        "precision": 0.0331,
+        "recall": 0.0618,
+        "f1": 0.0431
+      },
+      {
+        "name": "late_night_spend_24h > 500",
+        "kind": "single",
+        "tp": 658,
+        "fp": 5531,
+        "fn": 248,
+        "precision": 0.1063,
+        "recall": 0.7263,
+        "f1": 0.1855
+      },
+      {
+        "name": "late_night AND amount > 250",
+        "kind": "pairwise",
+        "tp": 559,
+        "fp": 1602,
+        "fn": 347,
+        "precision": 0.2587,
+        "recall": 0.617,
+        "f1": 0.3645
+      },
+      {
+        "name": "online AND spend_24h > 1000",
+        "kind": "pairwise",
+        "tp": 249,
+        "fp": 2984,
+        "fn": 657,
+        "precision": 0.077,
+        "recall": 0.2748,
+        "f1": 0.1203
+      }
+    ]
+  },
+  "matrix": {
+    "cohort_size": 60,
+    "cohort_frauds": 30,
+    "estimated_new_spend_usd": 0.0199,
+    "providers": {
+      "jev": {
+        "model": "jev-1.14.0",
+        "samples_per_state": 3,
+        "arms": {
+          "A": {
+            "count": 60,
+            "frauds": 30,
+            "accuracy": 0.5,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "auroc": 0.8817,
+            "brier_score": 0.3165,
+            "ece": 0.3067,
+            "latency_p50_ms": 134.1,
+            "latency_p95_ms": 155.78,
+            "latency_p99_ms": 174.69,
+            "mean_input_tokens": 621.8,
+            "cost_per_1k_usd": 0.0783,
+            "net_value_per_1k_usd": -588336.53,
+            "action_counts": {
+              "approve": 60,
+              "step_up": 0,
+              "block": 0
+            },
+            "calibration_bins": [
+              {
+                "bin_index": 0,
+                "lower": 0.0,
+                "upper": 0.1,
+                "count": 0,
+                "avg_predicted": 0.0,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 1,
+                "lower": 0.1,
+                "upper": 0.2,
+                "count": 34,
+                "avg_predicted": 0.1614,
+                "empirical_rate": 0.2059
+              },
+              {
+                "bin_index": 2,
+                "lower": 0.2,
+                "upper": 0.3,
+                "count": 26,
+                "avg_predicted": 0.235,
+                "empirical_rate": 0.8846
+              },
+              {
+                "bin_index": 3,
+                "lower": 0.3,
+                "upper": 0.4,
+                "count": 0,
+                "avg_predicted": 0.0,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 4,
+                "lower": 0.4,
+                "upper": 0.5,
+                "count": 0,
+                "avg_predicted": 0.0,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 5,
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 0,
+                "avg_predicted": 0.0,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 6,
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 0,
+                "avg_predicted": 0.0,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 7,
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 0,
+                "avg_predicted": 0.0,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 8,
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 0,
+                "avg_predicted": 0.0,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 9,
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 0,
+                "avg_predicted": 0.0,
+                "empirical_rate": 0.0
+              }
+            ]
+          },
+          "B": {
+            "count": 60,
+            "frauds": 30,
+            "accuracy": 0.8333,
+            "precision": 1.0,
+            "recall": 0.6667,
+            "f1": 0.8,
+            "auroc": 0.9789,
+            "brier_score": 0.1109,
+            "ece": 0.1982,
+            "latency_p50_ms": 137.73,
+            "latency_p95_ms": 159.29,
+            "latency_p99_ms": 191.02,
+            "mean_input_tokens": 1036.4,
+            "cost_per_1k_usd": 0.1306,
+            "net_value_per_1k_usd": 229567.6,
+            "action_counts": {
+              "approve": 40,
+              "step_up": 17,
+              "block": 3
+            },
+            "calibration_bins": [
+              {
+                "bin_index": 0,
+                "lower": 0.0,
+                "upper": 0.1,
+                "count": 9,
+                "avg_predicted": 0.0833,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 1,
+                "lower": 0.1,
+                "upper": 0.2,
+                "count": 13,
+                "avg_predicted": 0.1459,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 2,
+                "lower": 0.2,
+                "upper": 0.3,
+                "count": 5,
+                "avg_predicted": 0.2467,
+                "empirical_rate": 0.2
+              },
+              {
+                "bin_index": 3,
+                "lower": 0.3,
+                "upper": 0.4,
+                "count": 6,
+                "avg_predicted": 0.3389,
+                "empirical_rate": 0.6667
+              },
+              {
+                "bin_index": 4,
+                "lower": 0.4,
+                "upper": 0.5,
+                "count": 3,
+                "avg_predicted": 0.4589,
+                "empirical_rate": 0.6667
+              },
+              {
+                "bin_index": 5,
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 7,
+                "avg_predicted": 0.5419,
+                "empirical_rate": 0.8571
+              },
+              {
+                "bin_index": 6,
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 5,
+                "avg_predicted": 0.6247,
+                "empirical_rate": 1.0
+              },
+              {
+                "bin_index": 7,
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 7,
+                "avg_predicted": 0.7486,
+                "empirical_rate": 1.0
+              },
+              {
+                "bin_index": 8,
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 2,
+                "avg_predicted": 0.83,
+                "empirical_rate": 1.0
+              },
+              {
+                "bin_index": 9,
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 3,
+                "avg_predicted": 0.9211,
+                "empirical_rate": 1.0
+              }
+            ]
+          },
+          "C": {
+            "count": 60,
+            "frauds": 30,
+            "accuracy": 0.75,
+            "precision": 0.8947,
+            "recall": 0.5667,
+            "f1": 0.6939,
+            "auroc": 0.8761,
+            "brier_score": 0.1629,
+            "ece": 0.115,
+            "latency_p50_ms": 135.15,
+            "latency_p95_ms": 155.47,
+            "latency_p99_ms": 169.15,
+            "mean_input_tokens": 978.6,
+            "cost_per_1k_usd": 0.1233,
+            "net_value_per_1k_usd": 157894.68,
+            "action_counts": {
+              "approve": 41,
+              "step_up": 14,
+              "block": 5
+            },
+            "calibration_bins": [
+              {
+                "bin_index": 0,
+                "lower": 0.0,
+                "upper": 0.1,
+                "count": 0,
+                "avg_predicted": 0.0,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 1,
+                "lower": 0.1,
+                "upper": 0.2,
+                "count": 12,
+                "avg_predicted": 0.1536,
+                "empirical_rate": 0.0833
+              },
+              {
+                "bin_index": 2,
+                "lower": 0.2,
+                "upper": 0.3,
+                "count": 13,
+                "avg_predicted": 0.2356,
+                "empirical_rate": 0.3077
+              },
+              {
+                "bin_index": 3,
+                "lower": 0.3,
+                "upper": 0.4,
+                "count": 7,
+                "avg_predicted": 0.3376,
+                "empirical_rate": 0.4286
+              },
+              {
+                "bin_index": 4,
+                "lower": 0.4,
+                "upper": 0.5,
+                "count": 7,
+                "avg_predicted": 0.4476,
+                "empirical_rate": 0.4286
+              },
+              {
+                "bin_index": 5,
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 4,
+                "avg_predicted": 0.5416,
+                "empirical_rate": 0.75
+              },
+              {
+                "bin_index": 6,
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 8,
+                "avg_predicted": 0.6417,
+                "empirical_rate": 0.875
+              },
+              {
+                "bin_index": 7,
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 3,
+                "avg_predicted": 0.7411,
+                "empirical_rate": 1.0
+              },
+              {
+                "bin_index": 8,
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 5,
+                "avg_predicted": 0.838,
+                "empirical_rate": 1.0
+              },
+              {
+                "bin_index": 9,
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 1,
+                "avg_predicted": 0.9367,
+                "empirical_rate": 1.0
+              }
+            ]
+          }
+        },
+        "comparisons": {
+          "A_to_B": {
+            "total_compared": 60,
+            "changed_actions": 20,
+            "newly_caught_frauds": [
+              "162c96ba059cde3a71fff76673a4f235",
+              "1e262cb9252f963aea08639a17c65cd5",
+              "2d9816124ad414a206011edccf6f7537",
+              "2dc292462e68a76dfb0fecd5eb98cf5e",
+              "31672226b0a8a2cdcad2fd2350fc3f40",
+              "6435a19dc4fd8061af67472475275fbb",
+              "6d94d49a893cd378fb07c421ac85d4ea",
+              "762b452785b0280257027cb266413cfb",
+              "78459c5cc22d06765b9df097dd8d0d44",
+              "853f31a78ecc9fc4bfed5efd72a81c7f",
+              "9c78d6f0b786bff44d1ad6fd5fa69fd4",
+              "a799a202efb4c75a6ec1bc7c18f61b9c",
+              "a9605942c1c72383eae209d343b2ca5b",
+              "aa3f0e5db65f8a308477eb7e10893946",
+              "ab7ace87f58ce0c396beb25a5635aa6c",
+              "b795083457614293e808aa7b7174e2db",
+              "b9ff9b35536cd11c1c3abfe2ec9d916b",
+              "bbc7867d04521d26965a7ee0e796112f",
+              "c948881c8e8ba8369e8c180160c25cf4",
+              "ed866af88c99f8df17cd3f677efe9b48"
+            ],
+            "avoided_false_declines": [],
+            "newly_missed_frauds": [],
+            "new_false_positives": []
+          },
+          "C_to_B": {
+            "total_compared": 60,
+            "changed_actions": 11,
+            "newly_caught_frauds": [
+              "6435a19dc4fd8061af67472475275fbb",
+              "853f31a78ecc9fc4bfed5efd72a81c7f",
+              "a799a202efb4c75a6ec1bc7c18f61b9c",
+              "c948881c8e8ba8369e8c180160c25cf4"
+            ],
+            "avoided_false_declines": [
+              "86b990309e25fa4cf160781b8d02f194",
+              "b305e24c707b5f2d291b9944dc5f8ff8"
+            ],
+            "newly_missed_frauds": [
+              "1919d27e91d43b976831c335798a6548"
+            ],
+            "new_false_positives": []
+          }
+        }
+      },
+      "hosted": {
+        "model": "vllm-sr/d3-flash",
+        "samples_per_state": 1,
+        "arms": {
+          "A": {
+            "count": 60,
+            "frauds": 30,
+            "accuracy": 0.6167,
+            "precision": 0.8182,
+            "recall": 0.3,
+            "f1": 0.439,
+            "auroc": 0.8178,
+            "brier_score": 0.2011,
+            "ece": 0.1432,
+            "latency_p50_ms": 124.17,
+            "latency_p95_ms": 187.41,
+            "latency_p99_ms": 336.63,
+            "mean_input_tokens": 781.2,
+            "cost_per_1k_usd": 0.0,
+            "net_value_per_1k_usd": -370404.42,
+            "action_counts": {
+              "approve": 49,
+              "step_up": 11,
+              "block": 0
+            },
+            "calibration_bins": [
+              {
+                "bin_index": 0,
+                "lower": 0.0,
+                "upper": 0.1,
+                "count": 0,
+                "avg_predicted": 0.0,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 1,
+                "lower": 0.1,
+                "upper": 0.2,
+                "count": 4,
+                "avg_predicted": 0.1565,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 2,
+                "lower": 0.2,
+                "upper": 0.3,
+                "count": 18,
+                "avg_predicted": 0.2528,
+                "empirical_rate": 0.2222
+              },
+              {
+                "bin_index": 3,
+                "lower": 0.3,
+                "upper": 0.4,
+                "count": 12,
+                "avg_predicted": 0.3573,
+                "empirical_rate": 0.5
+              },
+              {
+                "bin_index": 4,
+                "lower": 0.4,
+                "upper": 0.5,
+                "count": 9,
+                "avg_predicted": 0.4342,
+                "empirical_rate": 0.6667
+              },
+              {
+                "bin_index": 5,
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 8,
+                "avg_predicted": 0.5304,
+                "empirical_rate": 0.75
+              },
+              {
+                "bin_index": 6,
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 6,
+                "avg_predicted": 0.6391,
+                "empirical_rate": 0.8333
+              },
+              {
+                "bin_index": 7,
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 3,
+                "avg_predicted": 0.7696,
+                "empirical_rate": 1.0
+              },
+              {
+                "bin_index": 8,
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 0,
+                "avg_predicted": 0.0,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 9,
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 0,
+                "avg_predicted": 0.0,
+                "empirical_rate": 0.0
+              }
+            ]
+          },
+          "B": {
+            "count": 60,
+            "frauds": 30,
+            "accuracy": 0.75,
+            "precision": 0.6829,
+            "recall": 0.9333,
+            "f1": 0.7887,
+            "auroc": 0.9078,
+            "brier_score": 0.1857,
+            "ece": 0.1991,
+            "latency_p50_ms": 155.6,
+            "latency_p95_ms": 163.73,
+            "latency_p99_ms": 288.56,
+            "mean_input_tokens": 1856.8,
+            "cost_per_1k_usd": 0.0,
+            "net_value_per_1k_usd": 491572.49,
+            "action_counts": {
+              "approve": 19,
+              "step_up": 6,
+              "block": 35
+            },
+            "calibration_bins": [
+              {
+                "bin_index": 0,
+                "lower": 0.0,
+                "upper": 0.1,
+                "count": 8,
+                "avg_predicted": 0.0339,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 1,
+                "lower": 0.1,
+                "upper": 0.2,
+                "count": 2,
+                "avg_predicted": 0.1512,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 2,
+                "lower": 0.2,
+                "upper": 0.3,
+                "count": 5,
+                "avg_predicted": 0.2636,
+                "empirical_rate": 0.4
+              },
+              {
+                "bin_index": 3,
+                "lower": 0.3,
+                "upper": 0.4,
+                "count": 1,
+                "avg_predicted": 0.3165,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 4,
+                "lower": 0.4,
+                "upper": 0.5,
+                "count": 2,
+                "avg_predicted": 0.4463,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 5,
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 1,
+                "avg_predicted": 0.5294,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 6,
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 3,
+                "avg_predicted": 0.6723,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 7,
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 3,
+                "avg_predicted": 0.7254,
+                "empirical_rate": 0.6667
+              },
+              {
+                "bin_index": 8,
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 9,
+                "avg_predicted": 0.8537,
+                "empirical_rate": 0.3333
+              },
+              {
+                "bin_index": 9,
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 26,
+                "avg_predicted": 0.9644,
+                "empirical_rate": 0.8846
+              }
+            ]
+          },
+          "C": {
+            "count": 60,
+            "frauds": 30,
+            "accuracy": 0.85,
+            "precision": 0.8,
+            "recall": 0.9333,
+            "f1": 0.8615,
+            "auroc": 0.96,
+            "brier_score": 0.1069,
+            "ece": 0.1577,
+            "latency_p50_ms": 146.64,
+            "latency_p95_ms": 236.1,
+            "latency_p99_ms": 502.5,
+            "mean_input_tokens": 1708.7,
+            "cost_per_1k_usd": 0.0,
+            "net_value_per_1k_usd": 561316.21,
+            "action_counts": {
+              "approve": 25,
+              "step_up": 12,
+              "block": 23
+            },
+            "calibration_bins": [
+              {
+                "bin_index": 0,
+                "lower": 0.0,
+                "upper": 0.1,
+                "count": 2,
+                "avg_predicted": 0.0576,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 1,
+                "lower": 0.1,
+                "upper": 0.2,
+                "count": 9,
+                "avg_predicted": 0.1459,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 2,
+                "lower": 0.2,
+                "upper": 0.3,
+                "count": 2,
+                "avg_predicted": 0.2603,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 3,
+                "lower": 0.3,
+                "upper": 0.4,
+                "count": 7,
+                "avg_predicted": 0.3407,
+                "empirical_rate": 0.2857
+              },
+              {
+                "bin_index": 4,
+                "lower": 0.4,
+                "upper": 0.5,
+                "count": 3,
+                "avg_predicted": 0.4383,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 5,
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 4,
+                "avg_predicted": 0.545,
+                "empirical_rate": 0.0
+              },
+              {
+                "bin_index": 6,
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 6,
+                "avg_predicted": 0.638,
+                "empirical_rate": 0.3333
+              },
+              {
+                "bin_index": 7,
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 4,
+                "avg_predicted": 0.7703,
+                "empirical_rate": 0.75
+              },
+              {
+                "bin_index": 8,
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 7,
+                "avg_predicted": 0.8584,
+                "empirical_rate": 1.0
+              },
+              {
+                "bin_index": 9,
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 16,
+                "avg_predicted": 0.9543,
+                "empirical_rate": 1.0
+              }
+            ]
+          }
+        },
+        "comparisons": {
+          "A_to_B": {
+            "total_compared": 60,
+            "changed_actions": 45,
+            "newly_caught_frauds": [
+              "0c986e49573a2598053e289d8104ceb7",
+              "1286320c26dda96d06c722ba399b87d4",
+              "162c96ba059cde3a71fff76673a4f235",
+              "1919d27e91d43b976831c335798a6548",
+              "1e262cb9252f963aea08639a17c65cd5",
+              "2d9816124ad414a206011edccf6f7537",
+              "2dc292462e68a76dfb0fecd5eb98cf5e",
+              "31672226b0a8a2cdcad2fd2350fc3f40",
+              "60065795f62a3eb339c4fc8f2c5d56e2",
+              "6435a19dc4fd8061af67472475275fbb",
+              "6d94d49a893cd378fb07c421ac85d4ea",
+              "762b452785b0280257027cb266413cfb",
+              "78459c5cc22d06765b9df097dd8d0d44",
+              "9c78d6f0b786bff44d1ad6fd5fa69fd4",
+              "a3e81b0db20b2e3482dc14612dac16c2",
+              "a9605942c1c72383eae209d343b2ca5b",
+              "aa3f0e5db65f8a308477eb7e10893946",
+              "b795083457614293e808aa7b7174e2db",
+              "b9ff9b35536cd11c1c3abfe2ec9d916b",
+              "bbc7867d04521d26965a7ee0e796112f",
+              "c948881c8e8ba8369e8c180160c25cf4"
+            ],
+            "avoided_false_declines": [
+              "427d38489fb8355b2f500d2615fa1aa6",
+              "5cb1cab1c6d7f250b2ff021224c85d05"
+            ],
+            "newly_missed_frauds": [
+              "5d225b27228581562328accf68bbbc75",
+              "972a1a17dc018da6db1d52134a192ac9"
+            ],
+            "new_false_positives": [
+              "26d3f7f31eae4fc4d9a560880d08fecd",
+              "34802ccb4b6cabb958fba70500177374",
+              "4ccaa9170ce5fed618dfc231ae59ecc4",
+              "63b52ef053d95a390d414f65d78d8f28",
+              "7c49bb9626fa8d78bbc8e625ad466fdf",
+              "86b990309e25fa4cf160781b8d02f194",
+              "b1e29718bfc11cb174f91e73a2f2f4df",
+              "b305e24c707b5f2d291b9944dc5f8ff8",
+              "bbe51686626e735cfa53edb15c2956de",
+              "d26bc9cb3a8774434a6b96a0175ea8cc",
+              "d33c0788cc2d350d7365cfa6ca6fb53c",
+              "d378da920829f5a36fffe349e5e4d54c",
+              "fe9a5f5237394432ef19528341cb9272"
+            ]
+          },
+          "C_to_B": {
+            "total_compared": 60,
+            "changed_actions": 21,
+            "newly_caught_frauds": [
+              "0c986e49573a2598053e289d8104ceb7",
+              "1286320c26dda96d06c722ba399b87d4"
+            ],
+            "avoided_false_declines": [
+              "d6ad837918291e9c9ca5d1569060a8ad"
+            ],
+            "newly_missed_frauds": [
+              "5d225b27228581562328accf68bbbc75",
+              "972a1a17dc018da6db1d52134a192ac9"
+            ],
+            "new_false_positives": [
+              "26d3f7f31eae4fc4d9a560880d08fecd",
+              "4ccaa9170ce5fed618dfc231ae59ecc4",
+              "63b52ef053d95a390d414f65d78d8f28",
+              "bbe51686626e735cfa53edb15c2956de",
+              "d26bc9cb3a8774434a6b96a0175ea8cc",
+              "d378da920829f5a36fffe349e5e4d54c",
+              "fe9a5f5237394432ef19528341cb9272"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "exemplars": {
+    "jev": {
+      "newly_caught_frauds": [
+        {
+          "trans_num": "162c96ba059cde3a71fff76673a4f235",
+          "card_id": "6538441737335434",
+          "iso_time": "2020-11-20T23:11:48Z",
+          "amount": 1030.86,
+          "merchant": "Langworth, Boehm and Gulgowski",
+          "category": "shopping_net",
+          "channel": "online",
+          "hour_of_day": 23,
+          "is_fraud": true,
+          "spend_24h": 7747.96,
+          "avg_amount_30d": 112.9,
+          "txn_count_1h": 3,
+          "txn_count_24h": 12,
+          "late_night_spend_24h": 7512.54,
+          "arm_a": {
+            "trans_num": "162c96ba059cde3a71fff76673a4f235",
+            "card_id": "6538441737335434",
+            "amount": 1030.86,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.1133,
+            "card_testing_prob": 0.24,
+            "latency_ms": 142.41,
+            "input_tokens": 628,
+            "cost_usd": 7.9128e-05,
+            "sample_spread": 0.04
+          },
+          "arm_b": {
+            "trans_num": "162c96ba059cde3a71fff76673a4f235",
+            "card_id": "6538441737335434",
+            "amount": 1030.86,
+            "is_fraud": true,
+            "action": "block",
+            "takeover_prob": 0.93,
+            "card_testing_prob": 0.8133,
+            "latency_ms": 135.09,
+            "input_tokens": 1048,
+            "cost_usd": 0.000132048,
+            "sample_spread": 0.02
+          },
+          "arm_c": {
+            "trans_num": "162c96ba059cde3a71fff76673a4f235",
+            "card_id": "6538441737335434",
+            "amount": 1030.86,
+            "is_fraud": true,
+            "action": "block",
+            "takeover_prob": 0.8467,
+            "card_testing_prob": 0.8533,
+            "latency_ms": 139.13,
+            "input_tokens": 1490,
+            "cost_usd": 0.00018774,
+            "sample_spread": 0.01
+          }
+        },
+        {
+          "trans_num": "1e262cb9252f963aea08639a17c65cd5",
+          "card_id": "38859492057661",
+          "iso_time": "2020-11-06T22:17:51Z",
+          "amount": 1009.4,
+          "merchant": "Towne, Greenholt and Koepp",
+          "category": "shopping_net",
+          "channel": "online",
+          "hour_of_day": 22,
+          "is_fraud": true,
+          "spend_24h": 2392.74,
+          "avg_amount_30d": 155.64,
+          "txn_count_1h": 0,
+          "txn_count_24h": 5,
+          "late_night_spend_24h": 1353.69,
+          "arm_a": {
+            "trans_num": "1e262cb9252f963aea08639a17c65cd5",
+            "card_id": "38859492057661",
+            "amount": 1009.4,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.0833,
+            "card_testing_prob": 0.2067,
+            "latency_ms": 130.59,
+            "input_tokens": 625,
+            "cost_usd": 7.875e-05,
+            "sample_spread": 0.01
+          },
+          "arm_b": {
+            "trans_num": "1e262cb9252f963aea08639a17c65cd5",
+            "card_id": "38859492057661",
+            "amount": 1009.4,
+            "is_fraud": true,
+            "action": "step_up",
+            "takeover_prob": 0.5433,
+            "card_testing_prob": 0.62,
+            "latency_ms": 126.71,
+            "input_tokens": 1045,
+            "cost_usd": 0.00013167000000000002,
+            "sample_spread": 0.03
+          },
+          "arm_c": {
+            "trans_num": "1e262cb9252f963aea08639a17c65cd5",
+            "card_id": "38859492057661",
+            "amount": 1009.4,
+            "is_fraud": true,
+            "action": "step_up",
+            "takeover_prob": 0.4167,
+            "card_testing_prob": 0.64,
+            "latency_ms": 128.47,
+            "input_tokens": 1006,
+            "cost_usd": 0.000126756,
+            "sample_spread": 0.03
+          }
+        },
+        {
+          "trans_num": "2d9816124ad414a206011edccf6f7537",
+          "card_id": "3591919803438423",
+          "iso_time": "2020-12-08T23:02:29Z",
+          "amount": 1153.76,
+          "merchant": "Altenwerth, Cartwright and Koss",
+          "category": "shopping_net",
+          "channel": "online",
+          "hour_of_day": 23,
+          "is_fraud": true,
+          "spend_24h": 709.53,
+          "avg_amount_30d": 53.61,
+          "txn_count_1h": 0,
+          "txn_count_24h": 4,
+          "late_night_spend_24h": 396.73,
+          "arm_a": {
+            "trans_num": "2d9816124ad414a206011edccf6f7537",
+            "card_id": "3591919803438423",
+            "amount": 1153.76,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.1167,
+            "card_testing_prob": 0.2433,
+            "latency_ms": 130.94,
+            "input_tokens": 627,
+            "cost_usd": 7.9002e-05,
+            "sample_spread": 0.01
+          },
+          "arm_b": {
+            "trans_num": "2d9816124ad414a206011edccf6f7537",
+            "card_id": "3591919803438423",
+            "amount": 1153.76,
+            "is_fraud": true,
+            "action": "step_up",
+            "takeover_prob": 0.6333,
+            "card_testing_prob": 0.6067,
+            "latency_ms": 151.5,
+            "input_tokens": 1043,
+            "cost_usd": 0.000131418,
+            "sample_spread": 0.08
+          },
+          "arm_c": {
+            "trans_num": "2d9816124ad414a206011edccf6f7537",
+            "card_id": "3591919803438423",
+            "amount": 1153.76,
+            "is_fraud": true,
+            "action": "step_up",
+            "takeover_prob": 0.4867,
+            "card_testing_prob": 0.65,
+            "latency_ms": 131.38,
+            "input_tokens": 930,
+            "cost_usd": 0.00011718000000000001,
+            "sample_spread": 0.07
+          }
+        },
+        {
+          "trans_num": "2dc292462e68a76dfb0fecd5eb98cf5e",
+          "card_id": "581508178315",
+          "iso_time": "2020-10-06T16:24:28Z",
+          "amount": 20.33,
+          "merchant": "Dare-Gibson",
+          "category": "health_fitness",
+          "channel": "in_person",
+          "hour_of_day": 16,
+          "is_fraud": true,
+          "spend_24h": 4079.2,
+          "avg_amount_30d": 216.53,
+          "txn_count_1h": 0,
+          "txn_count_24h": 6,
+          "late_night_spend_24h": 4079.2,
+          "arm_a": {
+            "trans_num": "2dc292462e68a76dfb0fecd5eb98cf5e",
+            "card_id": "581508178315",
+            "amount": 20.33,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.0367,
+            "card_testing_prob": 0.1567,
+            "latency_ms": 148.39,
+            "input_tokens": 622,
+            "cost_usd": 7.8372e-05,
+            "sample_spread": 0.01
+          },
+          "arm_b": {
+            "trans_num": "2dc292462e68a76dfb0fecd5eb98cf5e",
+            "card_id": "581508178315",
+            "amount": 20.33,
+            "is_fraud": true,
+            "action": "step_up",
+            "takeover_prob": 0.77,
+            "card_testing_prob": 0.7533,
+            "latency_ms": 131.88,
+            "input_tokens": 1039,
+            "cost_usd": 0.00013091400000000001,
+            "sample_spread": 0.08
+          },
+          "arm_c": {
+            "trans_num": "2dc292462e68a76dfb0fecd5eb98cf5e",
+            "card_id": "581508178315",
+            "amount": 20.33,
+            "is_fraud": true,
+            "action": "step_up",
+            "takeover_prob": 0.5633,
+            "card_testing_prob": 0.6,
+            "latency_ms": 130.26,
+            "input_tokens": 1078,
+            "cost_usd": 0.000135828,
+            "sample_spread": 0.05
+          }
+        },
+        {
+          "trans_num": "31672226b0a8a2cdcad2fd2350fc3f40",
+          "card_id": "3591919803438423",
+          "iso_time": "2020-12-08T23:15:43Z",
+          "amount": 988.31,
+          "merchant": "Romaguera, Cruickshank and Greenholt",
+          "category": "shopping_net",
+          "channel": "online",
+          "hour_of_day": 23,
+          "is_fraud": true,
+          "spend_24h": 1531.41,
+          "avg_amount_30d": 64.73,
+          "txn_count_1h": 1,
+          "txn_count_24h": 4,
+          "late_night_spend_24h": 1218.61,
+          "arm_a": {
+            "trans_num": "31672226b0a8a2cdcad2fd2350fc3f40",
+            "card_id": "3591919803438423",
+            "amount": 988.31,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.1433,
+            "card_testing_prob": 0.2667,
+            "latency_ms": 127.02,
+            "input_tokens": 627,
+            "cost_usd": 7.9002e-05,
+            "sample_spread": 0.01
+          },
+          "arm_b": {
+            "trans_num": "31672226b0a8a2cdcad2fd2350fc3f40",
+            "card_id": "3591919803438423",
+            "amount": 988.31,
+            "is_fraud": true,
+            "action": "step_up",
+            "takeover_prob": 0.7967,
+            "card_testing_prob": 0.7233,
+            "latency_ms": 129.2,
+            "input_tokens": 1047,
+            "cost_usd": 0.000131922,
+            "sample_spread": 0.04
+          },
+          "arm_c": {
+            "trans_num": "31672226b0a8a2cdcad2fd2350fc3f40",
+            "card_id": "3591919803438423",
+            "amount": 988.31,
+            "is_fraud": true,
+            "action": "step_up",
+            "takeover_prob": 0.3067,
+            "card_testing_prob": 0.5633,
+            "latency_ms": 147.05,
+            "input_tokens": 937,
+            "cost_usd": 0.00011806200000000001,
+            "sample_spread": 0.07
+          }
+        }
+      ],
+      "avoided_false_declines": [],
+      "newly_missed_frauds": [],
+      "new_false_positives": []
+    },
+    "hosted": {
+      "newly_caught_frauds": [
+        {
+          "trans_num": "0c986e49573a2598053e289d8104ceb7",
+          "card_id": "30092964733035",
+          "iso_time": "2020-12-08T22:16:31Z",
+          "amount": 19.44,
+          "merchant": "Nolan-Williamson",
+          "category": "kids_pets",
+          "channel": "in_person",
+          "hour_of_day": 22,
+          "is_fraud": true,
+          "spend_24h": 335.48,
+          "avg_amount_30d": 95.4,
+          "txn_count_1h": 0,
+          "txn_count_24h": 1,
+          "late_night_spend_24h": 335.48,
+          "arm_a": {
+            "trans_num": "0c986e49573a2598053e289d8104ceb7",
+            "card_id": "30092964733035",
+            "amount": 19.44,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.0083,
+            "card_testing_prob": 0.3728,
+            "latency_ms": 124.17,
+            "input_tokens": 781,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "0c986e49573a2598053e289d8104ceb7",
+            "card_id": "30092964733035",
+            "amount": 19.44,
+            "is_fraud": true,
+            "action": "block",
+            "takeover_prob": 0.0157,
+            "card_testing_prob": 0.8335,
+            "latency_ms": 164.96,
+            "input_tokens": 1852,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "0c986e49573a2598053e289d8104ceb7",
+            "card_id": "30092964733035",
+            "amount": 19.44,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.0073,
+            "card_testing_prob": 0.3005,
+            "latency_ms": 135.42,
+            "input_tokens": 1051,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        },
+        {
+          "trans_num": "1286320c26dda96d06c722ba399b87d4",
+          "card_id": "3564182536169293",
+          "iso_time": "2020-12-05T00:19:53Z",
+          "amount": 266.28,
+          "merchant": "Deckow-O'Conner",
+          "category": "grocery_pos",
+          "channel": "in_person",
+          "hour_of_day": 0,
+          "is_fraud": true,
+          "spend_24h": 181.58,
+          "avg_amount_30d": 70.82,
+          "txn_count_1h": 0,
+          "txn_count_24h": 2,
+          "late_night_spend_24h": 72.62,
+          "arm_a": {
+            "trans_num": "1286320c26dda96d06c722ba399b87d4",
+            "card_id": "3564182536169293",
+            "amount": 266.28,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.0134,
+            "card_testing_prob": 0.5269,
+            "latency_ms": 123.5,
+            "input_tokens": 784,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "1286320c26dda96d06c722ba399b87d4",
+            "card_id": "3564182536169293",
+            "amount": 266.28,
+            "is_fraud": true,
+            "action": "step_up",
+            "takeover_prob": 0.0022,
+            "card_testing_prob": 0.7199,
+            "latency_ms": 155.44,
+            "input_tokens": 1858,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "1286320c26dda96d06c722ba399b87d4",
+            "card_id": "3564182536169293",
+            "amount": 266.28,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.006,
+            "card_testing_prob": 0.3596,
+            "latency_ms": 144.76,
+            "input_tokens": 1246,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        },
+        {
+          "trans_num": "162c96ba059cde3a71fff76673a4f235",
+          "card_id": "6538441737335434",
+          "iso_time": "2020-11-20T23:11:48Z",
+          "amount": 1030.86,
+          "merchant": "Langworth, Boehm and Gulgowski",
+          "category": "shopping_net",
+          "channel": "online",
+          "hour_of_day": 23,
+          "is_fraud": true,
+          "spend_24h": 7747.96,
+          "avg_amount_30d": 112.9,
+          "txn_count_1h": 3,
+          "txn_count_24h": 12,
+          "late_night_spend_24h": 7512.54,
+          "arm_a": {
+            "trans_num": "162c96ba059cde3a71fff76673a4f235",
+            "card_id": "6538441737335434",
+            "amount": 1030.86,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.0248,
+            "card_testing_prob": 0.44,
+            "latency_ms": 126.25,
+            "input_tokens": 793,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "162c96ba059cde3a71fff76673a4f235",
+            "card_id": "6538441737335434",
+            "amount": 1030.86,
+            "is_fraud": true,
+            "action": "block",
+            "takeover_prob": 0.1351,
+            "card_testing_prob": 0.9948,
+            "latency_ms": 156.07,
+            "input_tokens": 1885,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "162c96ba059cde3a71fff76673a4f235",
+            "card_id": "6538441737335434",
+            "amount": 1030.86,
+            "is_fraud": true,
+            "action": "block",
+            "takeover_prob": 0.0474,
+            "card_testing_prob": 0.9917,
+            "latency_ms": 184.77,
+            "input_tokens": 3043,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        },
+        {
+          "trans_num": "1919d27e91d43b976831c335798a6548",
+          "card_id": "30546453310167",
+          "iso_time": "2020-11-26T22:41:38Z",
+          "amount": 1059.37,
+          "merchant": "Macejkovic-Lesch",
+          "category": "shopping_pos",
+          "channel": "in_person",
+          "hour_of_day": 22,
+          "is_fraud": true,
+          "spend_24h": 1365.02,
+          "avg_amount_30d": 95.02,
+          "txn_count_1h": 0,
+          "txn_count_24h": 2,
+          "late_night_spend_24h": 1365.02,
+          "arm_a": {
+            "trans_num": "1919d27e91d43b976831c335798a6548",
+            "card_id": "30546453310167",
+            "amount": 1059.37,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.0101,
+            "card_testing_prob": 0.3513,
+            "latency_ms": 123.69,
+            "input_tokens": 787,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "1919d27e91d43b976831c335798a6548",
+            "card_id": "30546453310167",
+            "amount": 1059.37,
+            "is_fraud": true,
+            "action": "block",
+            "takeover_prob": 0.0119,
+            "card_testing_prob": 0.9642,
+            "latency_ms": 154.15,
+            "input_tokens": 1876,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "1919d27e91d43b976831c335798a6548",
+            "card_id": "30546453310167",
+            "amount": 1059.37,
+            "is_fraud": true,
+            "action": "block",
+            "takeover_prob": 0.0299,
+            "card_testing_prob": 0.8888,
+            "latency_ms": 138.06,
+            "input_tokens": 1255,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        },
+        {
+          "trans_num": "1e262cb9252f963aea08639a17c65cd5",
+          "card_id": "38859492057661",
+          "iso_time": "2020-11-06T22:17:51Z",
+          "amount": 1009.4,
+          "merchant": "Towne, Greenholt and Koepp",
+          "category": "shopping_net",
+          "channel": "online",
+          "hour_of_day": 22,
+          "is_fraud": true,
+          "spend_24h": 2392.74,
+          "avg_amount_30d": 155.64,
+          "txn_count_1h": 0,
+          "txn_count_24h": 5,
+          "late_night_spend_24h": 1353.69,
+          "arm_a": {
+            "trans_num": "1e262cb9252f963aea08639a17c65cd5",
+            "card_id": "38859492057661",
+            "amount": 1009.4,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.0248,
+            "card_testing_prob": 0.3983,
+            "latency_ms": 127.76,
+            "input_tokens": 793,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "1e262cb9252f963aea08639a17c65cd5",
+            "card_id": "38859492057661",
+            "amount": 1009.4,
+            "is_fraud": true,
+            "action": "block",
+            "takeover_prob": 0.2083,
+            "card_testing_prob": 0.9809,
+            "latency_ms": 155.6,
+            "input_tokens": 1882,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "1e262cb9252f963aea08639a17c65cd5",
+            "card_id": "38859492057661",
+            "amount": 1009.4,
+            "is_fraud": true,
+            "action": "block",
+            "takeover_prob": 0.003,
+            "card_testing_prob": 0.8916,
+            "latency_ms": 154.01,
+            "input_tokens": 1789,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        }
+      ],
+      "avoided_false_declines": [
+        {
+          "trans_num": "427d38489fb8355b2f500d2615fa1aa6",
+          "card_id": "4334230547694630",
+          "iso_time": "2020-11-25T05:47:55Z",
+          "amount": 112.34,
+          "merchant": "Huel, Hammes and Witting",
+          "category": "grocery_pos",
+          "channel": "in_person",
+          "hour_of_day": 5,
+          "is_fraud": false,
+          "spend_24h": 323.68,
+          "avg_amount_30d": 71.01,
+          "txn_count_1h": 0,
+          "txn_count_24h": 3,
+          "late_night_spend_24h": 0.0,
+          "arm_a": {
+            "trans_num": "427d38489fb8355b2f500d2615fa1aa6",
+            "card_id": "4334230547694630",
+            "amount": 112.34,
+            "is_fraud": false,
+            "action": "step_up",
+            "takeover_prob": 0.0097,
+            "card_testing_prob": 0.6657,
+            "latency_ms": 122.81,
+            "input_tokens": 790,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "427d38489fb8355b2f500d2615fa1aa6",
+            "card_id": "4334230547694630",
+            "amount": 112.34,
+            "is_fraud": false,
+            "action": "approve",
+            "takeover_prob": 0.0028,
+            "card_testing_prob": 0.3165,
+            "latency_ms": 154.26,
+            "input_tokens": 1861,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "427d38489fb8355b2f500d2615fa1aa6",
+            "card_id": "4334230547694630",
+            "amount": 112.34,
+            "is_fraud": false,
+            "action": "approve",
+            "takeover_prob": 0.0066,
+            "card_testing_prob": 0.5074,
+            "latency_ms": 142.72,
+            "input_tokens": 1426,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        },
+        {
+          "trans_num": "5cb1cab1c6d7f250b2ff021224c85d05",
+          "card_id": "3554849923339851",
+          "iso_time": "2020-12-13T05:27:50Z",
+          "amount": 8.07,
+          "merchant": "Smith-Stokes",
+          "category": "misc_pos",
+          "channel": "in_person",
+          "hour_of_day": 5,
+          "is_fraud": false,
+          "spend_24h": 216.01,
+          "avg_amount_30d": 122.16,
+          "txn_count_1h": 0,
+          "txn_count_24h": 5,
+          "late_night_spend_24h": 0.0,
+          "arm_a": {
+            "trans_num": "5cb1cab1c6d7f250b2ff021224c85d05",
+            "card_id": "3554849923339851",
+            "amount": 8.07,
+            "is_fraud": false,
+            "action": "step_up",
+            "takeover_prob": 0.0131,
+            "card_testing_prob": 0.5601,
+            "latency_ms": 124.92,
+            "input_tokens": 766,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "5cb1cab1c6d7f250b2ff021224c85d05",
+            "card_id": "3554849923339851",
+            "amount": 8.07,
+            "is_fraud": false,
+            "action": "approve",
+            "takeover_prob": 0.01,
+            "card_testing_prob": 0.451,
+            "latency_ms": 153.41,
+            "input_tokens": 1831,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "5cb1cab1c6d7f250b2ff021224c85d05",
+            "card_id": "3554849923339851",
+            "amount": 8.07,
+            "is_fraud": false,
+            "action": "approve",
+            "takeover_prob": 0.0093,
+            "card_testing_prob": 0.4335,
+            "latency_ms": 148.5,
+            "input_tokens": 1732,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        }
+      ],
+      "newly_missed_frauds": [
+        {
+          "trans_num": "5d225b27228581562328accf68bbbc75",
+          "card_id": "30510856607165",
+          "iso_time": "2020-10-04T01:54:21Z",
+          "amount": 309.78,
+          "merchant": "Casper, Hand and Zulauf",
+          "category": "grocery_pos",
+          "channel": "in_person",
+          "hour_of_day": 1,
+          "is_fraud": true,
+          "spend_24h": 83.49,
+          "avg_amount_30d": 73.07,
+          "txn_count_1h": 0,
+          "txn_count_24h": 1,
+          "late_night_spend_24h": 83.49,
+          "arm_a": {
+            "trans_num": "5d225b27228581562328accf68bbbc75",
+            "card_id": "30510856607165",
+            "amount": 309.78,
+            "is_fraud": true,
+            "action": "step_up",
+            "takeover_prob": 0.0132,
+            "card_testing_prob": 0.6109,
+            "latency_ms": 124.59,
+            "input_tokens": 790,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "5d225b27228581562328accf68bbbc75",
+            "card_id": "30510856607165",
+            "amount": 309.78,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.005,
+            "card_testing_prob": 0.297,
+            "latency_ms": 288.56,
+            "input_tokens": 1858,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "5d225b27228581562328accf68bbbc75",
+            "card_id": "30510856607165",
+            "amount": 309.78,
+            "is_fraud": true,
+            "action": "step_up",
+            "takeover_prob": 0.0148,
+            "card_testing_prob": 0.7741,
+            "latency_ms": 132.49,
+            "input_tokens": 1072,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        },
+        {
+          "trans_num": "972a1a17dc018da6db1d52134a192ac9",
+          "card_id": "4104312520615374",
+          "iso_time": "2020-10-10T22:07:21Z",
+          "amount": 1001.85,
+          "merchant": "Swaniawski, Lowe and Robel",
+          "category": "shopping_pos",
+          "channel": "in_person",
+          "hour_of_day": 22,
+          "is_fraud": true,
+          "spend_24h": 21.09,
+          "avg_amount_30d": 65.91,
+          "txn_count_1h": 0,
+          "txn_count_24h": 1,
+          "late_night_spend_24h": 0.0,
+          "arm_a": {
+            "trans_num": "972a1a17dc018da6db1d52134a192ac9",
+            "card_id": "4104312520615374",
+            "amount": 1001.85,
+            "is_fraud": true,
+            "action": "step_up",
+            "takeover_prob": 0.0149,
+            "card_testing_prob": 0.6056,
+            "latency_ms": 128.04,
+            "input_tokens": 799,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "972a1a17dc018da6db1d52134a192ac9",
+            "card_id": "4104312520615374",
+            "amount": 1001.85,
+            "is_fraud": true,
+            "action": "approve",
+            "takeover_prob": 0.0118,
+            "card_testing_prob": 0.2728,
+            "latency_ms": 156.13,
+            "input_tokens": 1861,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "972a1a17dc018da6db1d52134a192ac9",
+            "card_id": "4104312520615374",
+            "amount": 1001.85,
+            "is_fraud": true,
+            "action": "step_up",
+            "takeover_prob": 0.0235,
+            "card_testing_prob": 0.6293,
+            "latency_ms": 131.31,
+            "input_tokens": 1078,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        }
+      ],
+      "new_false_positives": [
+        {
+          "trans_num": "26d3f7f31eae4fc4d9a560880d08fecd",
+          "card_id": "630484879808",
+          "iso_time": "2020-12-18T23:02:06Z",
+          "amount": 76.43,
+          "merchant": "Dare-Gibson",
+          "category": "health_fitness",
+          "channel": "in_person",
+          "hour_of_day": 23,
+          "is_fraud": false,
+          "spend_24h": 375.15,
+          "avg_amount_30d": 102.92,
+          "txn_count_1h": 0,
+          "txn_count_24h": 5,
+          "late_night_spend_24h": 76.33,
+          "arm_a": {
+            "trans_num": "26d3f7f31eae4fc4d9a560880d08fecd",
+            "card_id": "630484879808",
+            "amount": 76.43,
+            "is_fraud": false,
+            "action": "approve",
+            "takeover_prob": 0.0071,
+            "card_testing_prob": 0.3629,
+            "latency_ms": 122.92,
+            "input_tokens": 778,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "26d3f7f31eae4fc4d9a560880d08fecd",
+            "card_id": "630484879808",
+            "amount": 76.43,
+            "is_fraud": false,
+            "action": "step_up",
+            "takeover_prob": 0.0023,
+            "card_testing_prob": 0.6751,
+            "latency_ms": 153.22,
+            "input_tokens": 1855,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "26d3f7f31eae4fc4d9a560880d08fecd",
+            "card_id": "630484879808",
+            "amount": 76.43,
+            "is_fraud": false,
+            "action": "approve",
+            "takeover_prob": 0.0027,
+            "card_testing_prob": 0.4242,
+            "latency_ms": 160.72,
+            "input_tokens": 1780,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        },
+        {
+          "trans_num": "34802ccb4b6cabb958fba70500177374",
+          "card_id": "630424987505",
+          "iso_time": "2020-11-15T15:16:06Z",
+          "amount": 37.35,
+          "merchant": "Medhurst Inc",
+          "category": "home",
+          "channel": "in_person",
+          "hour_of_day": 15,
+          "is_fraud": false,
+          "spend_24h": 646.9,
+          "avg_amount_30d": 58.09,
+          "txn_count_1h": 0,
+          "txn_count_24h": 8,
+          "late_night_spend_24h": 65.76,
+          "arm_a": {
+            "trans_num": "34802ccb4b6cabb958fba70500177374",
+            "card_id": "630424987505",
+            "amount": 37.35,
+            "is_fraud": false,
+            "action": "approve",
+            "takeover_prob": 0.0061,
+            "card_testing_prob": 0.1852,
+            "latency_ms": 122.65,
+            "input_tokens": 769,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "34802ccb4b6cabb958fba70500177374",
+            "card_id": "630424987505",
+            "amount": 37.35,
+            "is_fraud": false,
+            "action": "block",
+            "takeover_prob": 0.0022,
+            "card_testing_prob": 0.8248,
+            "latency_ms": 158.84,
+            "input_tokens": 1843,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "34802ccb4b6cabb958fba70500177374",
+            "card_id": "630424987505",
+            "amount": 37.35,
+            "is_fraud": false,
+            "action": "step_up",
+            "takeover_prob": 0.0037,
+            "card_testing_prob": 0.6357,
+            "latency_ms": 167.55,
+            "input_tokens": 2293,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        },
+        {
+          "trans_num": "4ccaa9170ce5fed618dfc231ae59ecc4",
+          "card_id": "675990301623",
+          "iso_time": "2020-12-26T18:57:13Z",
+          "amount": 5.67,
+          "merchant": "Schumm PLC",
+          "category": "shopping_net",
+          "channel": "online",
+          "hour_of_day": 18,
+          "is_fraud": false,
+          "spend_24h": 579.02,
+          "avg_amount_30d": 47.68,
+          "txn_count_1h": 0,
+          "txn_count_24h": 9,
+          "late_night_spend_24h": 73.17,
+          "arm_a": {
+            "trans_num": "4ccaa9170ce5fed618dfc231ae59ecc4",
+            "card_id": "675990301623",
+            "amount": 5.67,
+            "is_fraud": false,
+            "action": "approve",
+            "takeover_prob": 0.0159,
+            "card_testing_prob": 0.2425,
+            "latency_ms": 336.63,
+            "input_tokens": 766,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "4ccaa9170ce5fed618dfc231ae59ecc4",
+            "card_id": "675990301623",
+            "amount": 5.67,
+            "is_fraud": false,
+            "action": "block",
+            "takeover_prob": 0.0098,
+            "card_testing_prob": 0.8434,
+            "latency_ms": 154.2,
+            "input_tokens": 1843,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "4ccaa9170ce5fed618dfc231ae59ecc4",
+            "card_id": "675990301623",
+            "amount": 5.67,
+            "is_fraud": false,
+            "action": "approve",
+            "takeover_prob": 0.0027,
+            "card_testing_prob": 0.3479,
+            "latency_ms": 170.4,
+            "input_tokens": 2455,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        },
+        {
+          "trans_num": "63b52ef053d95a390d414f65d78d8f28",
+          "card_id": "213193596103206",
+          "iso_time": "2020-11-21T22:11:39Z",
+          "amount": 78.23,
+          "merchant": "Johns-Hoeger",
+          "category": "entertainment",
+          "channel": "in_person",
+          "hour_of_day": 22,
+          "is_fraud": false,
+          "spend_24h": 638.88,
+          "avg_amount_30d": 101.0,
+          "txn_count_1h": 0,
+          "txn_count_24h": 3,
+          "late_night_spend_24h": 63.32,
+          "arm_a": {
+            "trans_num": "63b52ef053d95a390d414f65d78d8f28",
+            "card_id": "213193596103206",
+            "amount": 78.23,
+            "is_fraud": false,
+            "action": "approve",
+            "takeover_prob": 0.0068,
+            "card_testing_prob": 0.4103,
+            "latency_ms": 125.13,
+            "input_tokens": 778,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "63b52ef053d95a390d414f65d78d8f28",
+            "card_id": "213193596103206",
+            "amount": 78.23,
+            "is_fraud": false,
+            "action": "step_up",
+            "takeover_prob": 0.0021,
+            "card_testing_prob": 0.6941,
+            "latency_ms": 155.6,
+            "input_tokens": 1855,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "63b52ef053d95a390d414f65d78d8f28",
+            "card_id": "213193596103206",
+            "amount": 78.23,
+            "is_fraud": false,
+            "action": "approve",
+            "takeover_prob": 0.0039,
+            "card_testing_prob": 0.3381,
+            "latency_ms": 145.57,
+            "input_tokens": 1417,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        },
+        {
+          "trans_num": "7c49bb9626fa8d78bbc8e625ad466fdf",
+          "card_id": "30551643947183",
+          "iso_time": "2020-11-29T10:52:32Z",
+          "amount": 190.05,
+          "merchant": "Huel, Hammes and Witting",
+          "category": "grocery_pos",
+          "channel": "in_person",
+          "hour_of_day": 10,
+          "is_fraud": false,
+          "spend_24h": 838.56,
+          "avg_amount_30d": 100.62,
+          "txn_count_1h": 0,
+          "txn_count_24h": 3,
+          "late_night_spend_24h": 3.48,
+          "arm_a": {
+            "trans_num": "7c49bb9626fa8d78bbc8e625ad466fdf",
+            "card_id": "30551643947183",
+            "amount": 190.05,
+            "is_fraud": false,
+            "action": "approve",
+            "takeover_prob": 0.0069,
+            "card_testing_prob": 0.2629,
+            "latency_ms": 125.93,
+            "input_tokens": 793,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_b": {
+            "trans_num": "7c49bb9626fa8d78bbc8e625ad466fdf",
+            "card_id": "30551643947183",
+            "amount": 190.05,
+            "is_fraud": false,
+            "action": "step_up",
+            "takeover_prob": 0.0017,
+            "card_testing_prob": 0.6478,
+            "latency_ms": 153.91,
+            "input_tokens": 1870,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          },
+          "arm_c": {
+            "trans_num": "7c49bb9626fa8d78bbc8e625ad466fdf",
+            "card_id": "30551643947183",
+            "amount": 190.05,
+            "is_fraud": false,
+            "action": "step_up",
+            "takeover_prob": 0.0051,
+            "card_testing_prob": 0.6763,
+            "latency_ms": 142.76,
+            "input_tokens": 1408,
+            "cost_usd": 0.0,
+            "sample_spread": 0.0
+          }
+        }
+      ]
+    }
+  }
+}

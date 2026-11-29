@@ -1,0 +1,94 @@
+---
+title: "Case Study: Real-Time Checkout & Account-Takeover Risk with Decision Memory"
+description: "How a payments team combines sub-second Rust streaming windows, System One judgment, synchronous decision records, and live calibration to defend high-stakes checkout decisions."
+date: "2026-11-29"
+author: "Samuel Jenkins"
+kind: "case-study"
+series: "Thyme Production Case Studies · 01"
+tags: ["case-study", "checkout-risk", "decisions", "calibration"]
+canonical: "https://realthyme.io/blog/checkout-risk-case-study"
+status: "local-validation"
+---
+
+Every card checkout forces an asymmetrical trade-off in under 400 milliseconds:
+
+- **Miss an account takeover** and you eat ~2× the transaction amount in chargebacks plus dispute operations cost.
+- **False-decline a legitimate high-value customer** and you lose margin immediately plus long-term retention.
+
+Stateless risk prompts fail on both edges: a `$19.44` card-testing probe looks harmless without 24-hour velocity, and a `$450` checkout looks alarming unless you know this cardholder averages `$400` every week.
+
+## End-to-end closed-loop architecture
+
+Thyme runs the entire decision loop from one declarative Python definition: streaming Rust aggregates, canonical System One judgment inside a hard latency budget, synchronous audit recording, live **Decision Memory** (`prior_step_ups_24h`), and continuous streaming calibration.
+
+<DecisionMemoryLoopExplainer />
+
+## Declarative Python definition
+
+The exact workload evaluated in our benchmark (`bench/workloads/decisions_checkout/features.py`) declares four pieces in ~90 lines of Python — zero bespoke Glue jobs, zero separate audit pipelines, and zero training/serving skew:
+
+```python
+@dataset(index=True)
+class CardRiskFeatures:
+    card_id: str = Field(key=True)
+    txn_count_1h: int
+    txn_count_24h: int
+    spend_24h: float
+    max_amount_24h: float
+    avg_amount_30d: float
+    late_night_spend_24h: float
+    timestamp: datetime = Field(timestamp=True)
+
+    @pipeline(version=1)
+    @inputs(CheckoutEvent)
+    def build_card_risk_features(cls, events: Dataset) -> Dataset:
+        return events.groupby("card_id").aggregate(
+            txn_count_1h=Count(window=timedelta(hours=1)),
+            txn_count_24h=Count(window=timedelta(hours=24)),
+            spend_24h=Sum(of="amount", window=timedelta(hours=24)),
+            max_amount_24h=Max(of="amount", window=timedelta(hours=24)),
+            avg_amount_30d=Avg(of="amount", window=timedelta(days=30)),
+            late_night_spend_24h=Sum(
+                of="amount",
+                window=timedelta(hours=24),
+                where=(col("hour_of_day") >= 22) | (col("hour_of_day") <= 3),
+            ),
+        )
+```
+
+On the read path, `@judge` sends only the compact canonical state to `jev-1.14.0` (or `vllm-sr/d3-flash`) inside a `400 ms` budget, `@policy` converts probabilities into `approve` / `step_up` / `block` deterministically, and `calibration_pipeline()` automatically tracks live Brier score and ECE as chargeback outcomes arrive days later.
+
+## Why windowed state beats stateless calls and raw history dumps
+
+<SparkovStateExplainer />
+
+## Measured validation on public Sparkov data
+
+Below are the measured results from our pinned local validation cohort (`n = 60`, 30 fraud / 30 honest from `fraudTest.csv`, SHA-256 verified) before scaling to the 1,000-transaction AWS EKS run:
+
+<SparkovBenchmarkChart />
+
+On **`jev-1.14.0`**, adding Thyme's windowed state moved **AUROC from 0.882 → 0.979**, **F1 from 0.000 → 0.800**, and **Brier score from 0.3165 → 0.1109** at **137.7 ms p50** and **$0.13 per 1,000 decisions** — beating both stateless calls and raw 24-hour JSON history dumps.
+
+## Defending every past decision with Knowledge Time
+
+When compliance, risk ops, or a model-upgrade backtest asks *"what did the system actually know when it approved `tx=162c96ba`?"*, standard event-time feature stores silently include late-arriving POS settlements. Thyme stamps every offline row with `known_at` so `as_of="known"` replays the exact live snapshot byte-for-byte:
+
+<KnowledgeTimeExplainer />
+
+## Production correctness invariants (verified on AWS EKS)
+
+Every AWS benchmark run validates five non-negotiable guarantees alongside latency and quality:
+
+| Invariant | How Thyme verifies it |
+|---|---|
+| **Zero dropped records** | `record="sync"` + `Idempotency-Key` dedup verified against `GET /decisions` |
+| **Hard latency budget** | `budget_ms=400` triggers deterministic fallback (`step_up`) under provider spikes |
+| **Byte-exact replay** | `as_of="known"` matches live `state_sha256` even after injecting late events |
+| **Calibration parity** | Streaming `calibration_pipeline` Brier & ECE match offline oracle within `1e-4` |
+| **Zero-skew features** | Same Python definition compiles to Rust RocksDB online and Iceberg offline |
+
+## Where this pattern does *not* fit
+
+- **Sub-10 ms ad-bidding or HFT loops:** System One network inference adds ~135 ms p50. Use classical LightGBM/XGBoost models served from Thyme's online store (`< 5 ms p99`) when latency budgets are single-digit milliseconds.
+- **Uncalibrated cross-model swaps:** As our `d3-flash` vs. `jev-1.14.0` matrix shows, two models can share strong AUROC while needing different policy thresholds. Always run `thyme.backtest` policy replay before promoting a new model to production.
