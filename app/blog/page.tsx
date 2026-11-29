@@ -21,7 +21,7 @@ export default function BlogIndexPage() {
         <header className="mb-14 border-b border-thyme-rule pb-10">
           <div className="inline-flex items-center gap-2 bg-thyme-ink/10 text-thyme-ink px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-[0.14em] mb-5">
             <Sparkles size={13} className="text-thyme-leaf" />
-            Decisions Your Agents Can Defend
+            Intro to Thyme · Engineering &amp; Benchmarks
           </div>
           <h1
             className="font-display font-normal leading-[1.08] tracking-[-0.02em] text-thyme-ink mb-4"
@@ -30,8 +30,8 @@ export default function BlogIndexPage() {
             Engineering Blog &amp; Case Studies
           </h1>
           <p className="font-body text-lg text-thyme-ink/75 max-w-2xl leading-relaxed">
-            Measured benchmarks, streaming decision architectures, and interactive Botanical
-            Blueprint diagrams built directly from real Thyme runs.
+            Why live context still matters for classical ML, LLM agents, and System One models —
+            with interactive Botanical Blueprint diagrams and measured production benchmarks.
           </p>
         </header>
 

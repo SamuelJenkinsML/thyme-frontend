@@ -11,27 +11,27 @@ import {
 const BEATS = [
   {
     id: "ingest",
-    label: "1. Stream → Rust windows",
+    label: "1. Stream -> Rust windows",
     caption:
-      "Every checkout event streams through Kafka/Kinesis into Thyme's Rust engine, updating sliding 1h, 24h, and 30d RocksDB aggregates in milliseconds.",
+      "Every checkout event streams into Thyme's Rust engine, keeping sliding 1h, 24h, and 30d feature aggregates continuously current in milliseconds.",
   },
   {
     id: "judge",
     label: "2. @judge + @policy",
     caption:
-      "Query Server renders the canonical state, calls Jev or d3-flash inside budget_ms, and evaluates the deterministic @policy rules to choose approve, step_up, or block.",
+      "Thyme's serving layer renders the canonical state, calls Jev or d3-flash inside budget_ms, and evaluates deterministic @policy rules to choose approve, step_up, or block.",
   },
   {
     id: "memory",
     label: "3. Synchronous record & memory",
     caption:
-      "Before returning to the caller, Thyme writes the decision record to Kafka. That stream feeds both Iceberg (audit/backtests) and live Decision Memory (prior_step_ups_24h).",
+      "Before returning to the caller, Thyme persists the immutable decision record synchronously. That record feeds both offline audit/backtests and live Decision Memory (prior_step_ups_24h).",
   },
   {
     id: "calibration",
     label: "4. Delayed outcomes & calibration",
     caption:
-      "When chargebacks arrive days later on decision_outcomes, Thyme's streaming calibration_pipeline joins them by decision_id and updates live Brier, ECE, and Grafana drift alerts.",
+      "When chargebacks arrive days later on decision_outcomes, Thyme's streaming calibration_pipeline joins them by decision_id and updates live Brier, ECE, and drift alerts.",
   },
 ];
 
@@ -60,7 +60,7 @@ export function DecisionMemoryLoopExplainer({
             w={186}
             h={118}
             title="Event Stream"
-            badge="Kafka / Kinesis"
+            badge="Live Ingest"
             subtitle="CheckoutEvent"
             lines={["card_id, amount", "merchant, category", "hour, distance_km"]}
             role="stream"
@@ -85,7 +85,7 @@ export function DecisionMemoryLoopExplainer({
             w={196}
             h={118}
             title="Rust Engine"
-            badge="RocksDB"
+            badge="Live State"
             subtitle="CardRiskFeatures"
             lines={["txn_count_1h / 24h", "spend_24h, avg_30d", "prior_step_ups_24h"]}
             role="memory"
@@ -109,7 +109,7 @@ export function DecisionMemoryLoopExplainer({
             y={42}
             w={196}
             h={118}
-            title="Query Server"
+            title="Decision API"
             badge="@judge"
             subtitle="System One Call"
             lines={["jev-1.14.0 / d3-flash", "canonical state bytes", "budget_ms = 400"]}
@@ -164,7 +164,7 @@ export function DecisionMemoryLoopExplainer({
             w={220}
             h={98}
             title="decision_records"
-            badge="Kafka -> Iceberg"
+            badge="Durable Store"
             subtitle="Immutable Audit Log"
             lines={["state_sha256 + known_at", "probabilities + action"]}
             role="policy"
@@ -232,9 +232,9 @@ export function DecisionMemoryLoopExplainer({
             w={344}
             h={106}
             title="calibration_pipeline"
-            badge="Grafana + /decisions"
+            badge="UI + /decisions"
             subtitle="Live Brier, ECE & Drift Alerts"
-            lines={["10-band precision + sample counts", "Fires ThymeDecisionCalibrationDrift"]}
+            lines={["10-band precision + sample counts", "Fires calibration drift alerts"]}
             role="memory"
             theme={theme}
             active={beat === 3}

@@ -3,9 +3,16 @@ import { Callout } from "fumadocs-ui/components/callout";
 import { Card, Cards } from "fumadocs-ui/components/card";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import {
+  CategoryComparisonExplainer,
+  ContextRotExplainer,
   DecisionMemoryLoopExplainer,
+  DecisionRecordAnatomyExplainer,
+  DeploymentBoundaryExplainer,
+  DiyGlueExplosionExplainer,
   KnowledgeTimeExplainer,
+  OneLayerThreeConsumersExplainer,
   StateVsStatelessExplainer,
+  ThreeContextSourcesExplainer,
 } from "@/components/explainers";
 import {
   SparkovBenchmarkChart,
@@ -24,4 +31,11 @@ export const blogMdxComponents = {
   DecisionMemoryLoopExplainer,
   SparkovStateExplainer,
   SparkovBenchmarkChart,
+  OneLayerThreeConsumersExplainer,
+  DeploymentBoundaryExplainer,
+  ThreeContextSourcesExplainer,
+  DiyGlueExplosionExplainer,
+  CategoryComparisonExplainer,
+  ContextRotExplainer,
+  DecisionRecordAnatomyExplainer,
 };

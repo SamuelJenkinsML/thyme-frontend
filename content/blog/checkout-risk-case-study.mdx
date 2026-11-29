@@ -5,6 +5,7 @@ date: "2026-11-29"
 author: "Samuel Jenkins"
 kind: "case-study"
 series: "Thyme Production Case Studies · 01"
+order: 6
 tags: ["case-study", "checkout-risk", "decisions", "calibration"]
 canonical: "https://realthyme.io/blog/checkout-risk-case-study"
 status: "measured"
@@ -25,7 +26,7 @@ Thyme runs the entire decision loop from one declarative Python definition: stre
 
 ## Declarative Python definition
 
-The exact workload evaluated in our benchmark (`bench/workloads/decisions_checkout/features.py`) declares datasets, sliding windows, `@judge`, deterministic `@policy`, and `calibration_pipeline` in one Python file — zero bespoke Glue jobs, zero separate audit pipelines, and one definition online and offline:
+The workload evaluated in our benchmark declares datasets, sliding windows, `@judge`, deterministic `@policy`, and `calibration_pipeline` in one Python file — zero bespoke glue jobs, zero separate audit pipelines, and one definition online and offline:
 
 ```python
 JEV_PROVIDER = Provider(
@@ -85,12 +86,12 @@ When compliance, risk ops, or a model-upgrade backtest asks *"what did the syste
 
 ## Production correctness invariants (verified live on AWS EKS)
 
-Measured live on an ephemeral AWS EKS cluster (`us-east-1`, Graviton arm64, Tansu NVMe, S3 Iceberg, commit `76a0ba9`, real `jev-1.14.0`):
+Measured live on an ephemeral AWS EKS cluster (`us-east-1`, Graviton arm64, commit `76a0ba9`, real `jev-1.14.0`):
 
 | Invariant | Measured AWS EKS Result |
 |---|---|
 | **Live end-to-end decision latency** | **148.1 ms p50 · 178.3 ms p95** (`20/20` real `jev-1.14.0` calls) |
-| **Zero dropped records** | **20 / 20** persisted synchronously via Kafka → `GET /decisions` |
+| **Zero dropped records** | **20 / 20** persisted synchronously → `GET /decisions` |
 | **Idempotency deduplication** | **20 / 20** identical `decision_id` on duplicate `Idempotency-Key` |
 | **Hard deadline fallback** | `deadline_ms=1` returned `step_up` in **99.1 ms** with 0 HTTP 5xx |
 | **Delayed outcomes & calibration API** | **20 / 20** `record_outcome` writes · `GET /decisions/calibration` HTTP **200** |
@@ -98,5 +99,5 @@ Measured live on an ephemeral AWS EKS cluster (`us-east-1`, Graviton arm64, Tans
 
 ## Where this pattern does *not* fit
 
-- **Sub-10 ms ad-bidding or HFT loops:** System One network inference adds ~135–150 ms p50. Use classical LightGBM/XGBoost models served from Thyme's online store (`< 5 ms p99`) when latency budgets are single-digit milliseconds.
+- **Sub-10 ms ad-bidding or HFT loops:** System One network inference adds ~135–150 ms p50. Use classical LightGBM/XGBoost models served from Thyme's online store (measured `< 5 ms p99` on our fraud workload) when latency budgets are single-digit milliseconds.
 - **Uncalibrated cross-model swaps:** As our `d3-flash` vs. `jev-1.14.0` matrix shows (`36.3%` vs. `94.6%` precision at the same `0.55` threshold despite ~0.90 AUROC on both), always run `thyme.backtest` policy replay and monitor live `calibration_pipeline` ECE before promoting a new model to production.

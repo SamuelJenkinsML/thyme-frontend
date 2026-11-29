@@ -1,0 +1,71 @@
+---
+title: "Why Teams Outgrow DIY Feature Stacks (and How Context Platforms Compare)"
+description: "Why home-grown feature stacks turn into a maintenance cliff by year one, how the five architectural categories compare without hype, and when you honestly should not buy a platform."
+date: "2026-11-29"
+author: "Samuel Jenkins"
+kind: "blog"
+series: "Intro to Thyme · Part 3"
+order: 3
+tags: ["buy-vs-build", "architecture", "feature-platform", "engineering"]
+canonical: "https://realthyme.io/blog/why-teams-outgrow-diy-feature-stacks"
+status: "ready"
+---
+
+Almost every engineering team I have spoken with starts in the exact same place: *"Why would we buy a feature platform? We already have a database, a cache, a warehouse, and some stream workers. We'll just wire it up ourselves."*
+
+On Day 1, that sounds completely reasonable. You have one use case, one data source, and one model or agent. Writing a small query or pushing a handful of keys into a cache takes an afternoon.
+
+The trouble is that nobody fails on Day 1. Teams fail around Month 9 to Month 12, when a handful of reasonable shortcuts compound into a pile of disparate technologies that nobody wants to touch.
+
+## The home-grown feature stack cliff
+
+If you have ever worked on an internal feature stack that grew organically across a few ML or AI teams, the failure modes are uncannily consistent across companies:
+
+- **Bespoke handling for every data source.** Streaming events are consumed by one team's custom worker; static or slowly changing tables are synced by nightly batch jobs; third-party enrichments arrive via ad-hoc scripts. Nothing shares a common contract for schemas, watermarks, or late data.
+- **No unifying SDK.** Data scientists prototype features in notebooks or warehouse SQL. To get those features into production, platform or backend engineers rewrite the logic in another language against an online cache. Every feature effectively exists twice.
+- **No feature lifecycle.** There is no clean notion of versioning, ownership, safe rollout, or deprecation. Engineers are afraid to delete unused keys because nobody is quite sure which model or agent still reads them.
+- **Painful developer UX.** Shipping one new 24-hour rolling window turns into a multi-week cross-team ticket chain: schema PR, stream worker change, cache migration, backfill script, and manual verification.
+- **Zero built-in observability.** Staleness, null spikes, distribution drift, and silent online/offline divergence go unnoticed until a downstream fraud or conversion metric mysteriously slips weeks later.
+- **Disparate technologies, not a platform.** On paper you have "a feature stack." In practice you have six loosely coupled tools held together by tribal knowledge and glue code.
+
+<DiyGlueExplosionExplainer />
+
+Once you add LLM agents or System One decision models on top of that stack, the cracks widen further. Now someone also asks *"what exact inputs did the agent see when it refunded that order last Tuesday?"* — and neither your online cache (which overwrote the key five minutes later) nor a generic prompt log (which never captured the versioned feature lineage) can give a defensible answer.
+
+## How the five categories compare
+
+When teams decide to stop maintaining bespoke glue, they generally weigh five architectural categories. Each makes a clear trade-off, and understanding those trade-offs matters far more than marketing checklists.
+
+<CategoryComparisonExplainer />
+
+### 1. DIY glue stacks
+- **Strengths:** Zero licence cost on Day 1, full control, uses tools your infrastructure team already knows.
+- **Where it hurts:** You own every hard distributed-systems problem permanently — dual offline/online implementations, point-in-time backfills, late-event semantics, feature lifecycle, observability, and audit replay. The hidden cost is senior engineering time spent maintaining plumbing instead of shipping models.
+
+### 2. Passive feature stores
+- **Strengths:** Clean registry and online lookup API, low vendor lock-in, good fit for teams that already operate mature, well-staffed stream processing and batch orchestration platforms.
+- **Where it hurts:** They store and serve values, but **you still build and operate the streaming compute layer yourself**. Ensuring that your streaming workers and your offline SQL queries agree on every edge case remains your team's job, and decision recording or calibration sits completely outside the store.
+
+### 3. Lakehouse-locked platforms
+- **Strengths:** Tight integration if your entire company already standardises on one cloud lakehouse vendor; strong unified offline/online parity inside that walled garden.
+- **Where it hurts:** Deep architectural and commercial lock-in to a single warehouse ecosystem, heavier batch-first cluster footprints, and limited portability if you need sovereign VPC deployment, lightweight local development, or independent decision-record governance across model providers.
+
+### 4. On-demand resolver engines
+- **Strengths:** Great developer experience for request-time fetching and combining live microservice or API lookups on the fly without pre-staging every field.
+- **Where it hurts:** Request-time resolvers shine for point lookups and lightweight expressions, but continuous stateful streaming windows over high-volume event streams, bitemporal history, and closed-loop decision recording + calibration are a different class of problem.
+
+### 5. Thyme: unified streaming context and decision platform
+- **Strengths:** One declarative Python SDK covering both streaming events and static reference data, executed by a compiled Rust streaming engine with identical online and offline semantics. Built-in versioning, freshness and drift observability, bitemporal (event-time and knowledge-time) reads, vendor-independent deployment (local, dedicated single-tenant cloud, or customer VPC), and native decision records with offline replay and live calibration.
+- **Where it asks something of you:** You adopt declarative pipeline definitions in Python and feed your events into Thyme rather than treating your transactional database as the streaming engine.
+
+## When you should *not* buy Thyme
+
+A platform comparison is only useful if it tells you when to walk away. You probably do **not** need Thyme today if:
+
+1. **All your models run purely on nightly batch schedules.** If 24-hour-old warehouse tables already meet your business goals and you have no live serving or agent workflows, a warehouse plus a simple batch export is simpler and cheaper.
+2. **Your agent only needs static documents and a single database lookup.** If you are building an internal Q&A bot or a workflow that never aggregates behavioural history over time, RAG plus a direct API tool is enough.
+3. **You have one model, two features, and a dedicated platform team happy to maintain them.** Wait until the second consumer, the first real-time window, or the first audit question forces you to duplicate pipelines.
+
+Thyme earns its place the moment real-time state becomes shared infrastructure — when multiple models or agents depend on the same live windows, when offline evaluation has to match production faithfully, or when decisions carry real financial or regulatory weight.
+
+In [Part 4: Why Fast Decision Models Like Jev Need Live State — and a Paper Trail](/blog/why-decision-models-need-live-state), we zoom in on the newest consumer on that layer: System One models, why context rot undermines them, and what a defensible decision record actually looks like.

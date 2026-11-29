@@ -1,7 +1,14 @@
 import { notFound } from "next/navigation";
 import {
+  CategoryComparisonExplainer,
+  ContextRotExplainer,
   DecisionMemoryLoopExplainer,
+  DecisionRecordAnatomyExplainer,
+  DeploymentBoundaryExplainer,
+  DiyGlueExplosionExplainer,
   KnowledgeTimeExplainer,
+  OneLayerThreeConsumersExplainer,
+  ThreeContextSourcesExplainer,
   type ExplainerTheme,
 } from "@/components/explainers";
 import {
@@ -14,6 +21,13 @@ const VALID_SCENES = new Set([
   "knowledge-time",
   "decision-memory-loop",
   "sparkov-matrix",
+  "one-layer-three-consumers",
+  "deployment-boundary",
+  "three-context-sources",
+  "diy-glue-explosion",
+  "category-comparison",
+  "context-rot",
+  "decision-record-anatomy",
 ]);
 
 export default async function ExplainerCanvasPage({
@@ -51,6 +65,27 @@ export default async function ExplainerCanvasPage({
           <DecisionMemoryLoopExplainer initialTheme={theme} controlledBeat={controlledBeat} />
         )}
         {scene === "sparkov-matrix" && <SparkovBenchmarkChart />}
+        {scene === "one-layer-three-consumers" && (
+          <OneLayerThreeConsumersExplainer initialTheme={theme} controlledBeat={controlledBeat} />
+        )}
+        {scene === "deployment-boundary" && (
+          <DeploymentBoundaryExplainer initialTheme={theme} controlledBeat={controlledBeat} />
+        )}
+        {scene === "three-context-sources" && (
+          <ThreeContextSourcesExplainer initialTheme={theme} controlledBeat={controlledBeat} />
+        )}
+        {scene === "diy-glue-explosion" && (
+          <DiyGlueExplosionExplainer initialTheme={theme} controlledBeat={controlledBeat} />
+        )}
+        {scene === "category-comparison" && (
+          <CategoryComparisonExplainer initialTheme={theme} controlledBeat={controlledBeat} />
+        )}
+        {scene === "context-rot" && (
+          <ContextRotExplainer initialTheme={theme} controlledBeat={controlledBeat} />
+        )}
+        {scene === "decision-record-anatomy" && (
+          <DecisionRecordAnatomyExplainer initialTheme={theme} controlledBeat={controlledBeat} />
+        )}
       </div>
     </main>
   );

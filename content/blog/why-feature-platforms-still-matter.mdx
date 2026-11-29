@@ -1,0 +1,90 @@
+---
+title: "Why Feature Platforms Still Matter in the Age of Agents"
+description: "Classical ML hasn't gone away, System One models like Jev prove fast bounded decisions are a major category, and LLM agents still need live state. A feature platform is the infrastructure that serves all of them."
+date: "2026-11-29"
+author: "Samuel Jenkins"
+kind: "blog"
+series: "Intro to Thyme · Part 2"
+order: 2
+tags: ["feature-platform", "agents", "classical-ml", "context"]
+canonical: "https://realthyme.io/blog/why-feature-platforms-still-matter"
+status: "ready"
+---
+
+Every few months someone declares that feature platforms belong to an older era of machine learning. The argument usually goes like this: foundation models can read raw documents, call database tools, and even write pipelines themselves, so why maintain dedicated feature infrastructure at all?
+
+I think that argument gets both the present and the future backwards.
+
+First, **classical ML models are not going anywhere.** Fraud scoring, search ranking, dynamic pricing, credit underwriting, and feed personalisation still run on gradient-boosted trees and compact neural models because they are fast, cheap, and predictable at thousands of requests per second. Those models still live or die on fresh, point-in-time features.
+
+Second, **the surge of interest in System One models like Jev proves the same point from a new direction.** Teams are discovering that you do not want a slow, conversational reasoning model deciding every refund, escalation, or checkout check. Fast single-pass decision models give you typed probabilities in roughly a hundred milliseconds — and as we measure in [Part 5](/blog/does-state-improve-decisions), they depend heavily on concise, up-to-date behavioural state to perform well.
+
+Third, **LLM agents themselves still need live context in real time.** An agent can read a policy handbook fluently, yet still make the wrong call if it does not know how many payments a customer attempted in the last hour or whether they contacted support three times since breakfast.
+
+A feature platform is not legacy MLOps furniture. It is the **live state infrastructure that serves models** — whether the consumer is a LightGBM scorer, a System One model, or a multi-step LLM agent.
+
+## Three kinds of context — and why features sit beside RAG and tools
+
+Consider a concrete example. At `10:00 UTC`, customer `c123` submits a `£240` payment. A risk system — maybe a classical model, maybe Jev, maybe an agent reviewing an edge case — has to decide whether to release it or step it up for verification.
+
+To make that call well, the system actually needs three very different kinds of context, and conflating them is where teams get hurt:
+
+| Context source | Question it answers | Where it breaks if overstretched |
+|---|---|---|
+| **Document retrieval (RAG)** | Which written risk policy covers `£240` disputes? | Retrieval returns text chunks, not exact rolling counts or sums across a live event stream. |
+| **Transactional tools** | Is account `c123` currently restricted or suspended? | Authoritative for a single current row, but expensive for sliding windows at scale and overwrites history so you cannot replay past states. |
+| **Computed live features** | How many payment requests and how much spend occurred in the last hour? | Keeps rolling behavioural state current as events arrive, with one exact definition online and offline. |
+
+<ThreeContextSourcesExplainer />
+
+Notice what happens when you separate those responsibilities cleanly. RAG handles unstructured policy prose. A transactional API tells you whether a flag is flipped right now. Computed features give every model the exact compact behavioural state:
+
+```json
+{
+  "customer_id": "c123",
+  "decision_at": "2026-11-13T10:00:00Z",
+  "current_payment": { "id": "p4", "amount_minor": 24000, "currency": "GBP" },
+  "prior_requests_1h": 2,
+  "prior_amount_minor_1h": 8000,
+  "feature_definition": "payment_activity_v1"
+}
+```
+
+Even those two numbers carry subtle semantics that determine whether the decision is right. Counting *payment requests* answers a different question from counting *settled payments*. Mixing currencies makes the sum meaningless. Including the current `£240` payment inside `prior_amount_minor_1h` silently leaks the transaction under review into its own history. Making those choices explicit in a versioned feature definition is what keeps models — and teams — honest.
+
+## Training-serving skew now has an agent-evaluation equivalent
+
+ML engineers have spent a decade fighting training-serving skew: the offline warehouse query computes "last 1 hour" one way, while the live serving code computes it slightly differently, and model accuracy quietly degrades in production.
+
+Teams building LLM agents and System One workflows run straight into the exact same bug without ever training a model. An offline evaluation harness pulls customer context from an analytical warehouse; the live agent reads from a microservice or cache written by someone else. If the window boundary is `[09:00, 10:00)` in production and `[09:00, 10:00]` in the eval — or if duplicate webhook deliveries are deduplicated in one path and double-counted in the other — your evaluation is testing a different system from the one your customers actually experience.
+
+Defining the entity key, event filters, deduplication, and sliding windows once — and running the same computation contract across live serving and offline reads — eliminates an entire class of silent discrepancies before they reach production.
+
+## Freshness is not the same thing as read latency
+
+One nuance that trips up teams building their own lookup layer is confusing **fast reads** with **fresh state**.
+
+A cache can return a feature in 1 millisecond and still be six hours out of date because the batch job that populates it only runs four times a day. In fraud, abuse, real-time personalisation, or live customer support, the most valuable signal is almost always what happened in the last sixty seconds to twenty minutes.
+
+Maintaining streaming windows as events arrive lets you decouple both budgets: live decisions read compact, pre-aggregated state in milliseconds while the underlying aggregates stay within seconds of incoming events — without hammering your operational database with repeated `GROUP BY` scans on every request.
+
+## The late-event trap: what happened vs. what the system knew
+
+Even when online and offline code match, distributed systems introduce a subtler trap: **late-arriving data**.
+
+Suppose payment `p3` (`£70`) actually happened at `09:55`, five minutes before customer `c123`'s `10:00` checkout, but due to an offline point-of-sale terminal it did not arrive until `10:05`.
+
+- At `10:00`, the live system could only see two prior requests (`£80`).
+- At `10:10`, a conventional event-time query asking *"what happened before `10:00`?"* sees three requests (`£150`).
+
+Both answers follow the exact same window definition, yet they answer completely different questions. If you feed the `10:10` hindsight answer into a model backtest or an agent evaluation, you hand the model information that was physically impossible to know when the live decision fired.
+
+<KnowledgeTimeExplainer />
+
+That distinction — **event time** (when something happened in the world) versus **knowledge time** (when the system actually knew it) — matters equally for classical ML training sets, agent evaluations, and compliance audits. Thyme tracks both timelines so `as_of="known"` reproduces the exact state available at decision time, while recorded decisions also seal their own immutable input snapshot.
+
+## The takeaway
+
+Changing the model at the end of the pipe does not remove the hard data problems in front of it. Whether you are serving a classical ranker at sub-5 ms, feeding a System One judge like Jev, or grounding an LLM agent in live customer activity, the underlying requirement is the same: fresh, versioned, temporally consistent entity state that works the same way online and offline.
+
+Next, in [Part 3: Why Teams Outgrow DIY Feature Stacks](/blog/why-teams-outgrow-diy-feature-stacks), we look at why home-grown collections of scripts, caches, and databases hit a wall — and how the main categories of context platforms compare.

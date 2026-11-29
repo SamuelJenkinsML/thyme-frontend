@@ -1,0 +1,68 @@
+---
+title: "Why Fast Decision Models Like Jev Need Live State — and a Paper Trail"
+description: "What System One models are, why raw history causes context rot while compact streaming state sharpens judgment, and why stochastic decisions need a recorded snapshot, replay, and calibration."
+date: "2026-11-29"
+author: "Samuel Jenkins"
+kind: "blog"
+series: "Intro to Thyme · Part 4"
+order: 4
+tags: ["system-one", "jev", "decisions", "calibration"]
+canonical: "https://realthyme.io/blog/why-decision-models-need-live-state"
+status: "ready"
+---
+
+For the last few years, teams trying to automate operational judgments — approving or stepping up a checkout, escalating an angry customer, flagging an unusual refund — had two awkward options: train and maintain a bespoke classical ML model from scratch, or wire up a full conversational LLM and hope the latency, cost, and JSON formatting held together in production.
+
+A new class of model sits cleanly between the two. Drawing on Daniel Kahneman's *Thinking, Fast and Slow* and popularised by TypeSafe AI's **Jev** (alongside emerging open models), **System One models** take structured state plus a typed question — a choice, a yes/no judgement, or a calibrated score — and return probabilities in a single forward pass, with no generated prose.
+
+They are fast, predictable in schema, and cheap enough to put directly in the hot path of high-volume business decisions. *(Note: Jev is a product of TypeSafe AI; Thyme is an independent platform that connects to Jev and other System One models over the `/v1/systemone` interface.)*
+
+Yet putting a System One model into production immediately exposes two problems that the model itself cannot solve: **what state you feed it**, and **how you prove and measure what it did afterwards**.
+
+## Why raw history hurts: context rot vs. compact state
+
+When a stateless decision model makes a mistake, the instinctive fix is to throw more raw history into the request — dump the last 24 hours of transactions, recent support messages, or account logs as JSON and let the model sort it out.
+
+That instinct backfires for two reasons:
+
+1. **Context rot.** TypeSafe's own documentation notes that unrelated or noisy material in `state` degrades accuracy. Recent research on small decision models shows the same pattern: even a single obsolete fact in context can pull accuracy down sharply, and asking the model to double-check rarely recovers it.
+2. **Mental arithmetic and tail latency.** Asking a single-pass model to scan twenty-two raw transaction rows, sum the last 24 hours, compare against a 30-day average, and spot a late-night burst wastes tokens, pushes tail latency up, and forces the model to do arithmetic that a streaming engine can compute deterministically before the request even arrives.
+
+<ContextRotExplainer />
+
+When Thyme feeds a System One model, the model never has to parse raw history dumps or guess from an isolated event. It receives a compact, current snapshot of sliding aggregates and prior decision memory — a handful of high-signal numbers kept continuously fresh in Rust.
+
+As we show with full reproducible numbers in [Part 5](/blog/does-state-improve-decisions), replacing a raw 24-hour JSON dump with compact Thyme state on `jev-1.14.0` improved AUROC by **+7.7 points (`0.859 -> 0.936`)**, cut Brier calibration error by **29%**, and increased net business value by **+88%** per 1,000 checkouts — while adding only **1.6 ms** to p50 latency over a stateless call.
+
+## Why generic LLM traces are not a decision record
+
+Giving the model clean state solves the *before* half of a decision. You still have the *after* half.
+
+Suppose a risk officer, a customer, or your own engineering team asks a simple question three weeks later: *"Why did we block order `tx_000775d7`, and what would happen if we upgraded to a newer model version?"*
+
+Standard application logs and LLM tracing tools fall short here for three reasons:
+
+- **Stochastic answers cannot be reconstructed later.** Calling the same model weeks later does not prove what it answered at the time — weights change, sampling varies, and upstream context has moved on.
+- **Unsealed context drifts.** If you only logged an entity ID instead of the exact canonical state snapshot and `known_at` timestamp, late-arriving data quietly alters what a historical lookup returns.
+- **Accuracy averages hide individual flips.** A new model version can report nearly identical headline AUROC while silently flipping hundreds of individual customer decisions — or shifting its probability calibration so your existing `0.55` threshold suddenly false-declines half your honest traffic.
+
+<DecisionRecordAnatomyExplainer />
+
+## Separating judgment, policy, and proof
+
+In Thyme, a production decision is split into three explicit pieces declared right beside your features:
+
+1. **`@judge` (the model's probabilistic opinion):** Sends the compact canonical state to your chosen provider inside a hard `deadline_ms` budget and receives typed probabilities.
+2. **`@policy` (your deterministic business rule):** Plain Python logic that maps probabilities to concrete actions (`approve`, `step_up`, `block`), defines the safe fallback if the model times out, and enforces `Idempotency-Key` deduplication so retries never trigger duplicate side effects.
+3. **The Decision Record (the immutable paper trail):** Persisted synchronously before returning to the caller — sealing the canonical state snapshot, content hash, `known_at` timestamp, model version, probabilities, and final action. It also supports `client.erase(entity_id)` when privacy rules require removing personal data cleanly.
+
+Once those records exist, two workflows become routine instead of scary:
+
+- **Offline policy replay.** Before promoting a new model or tightening a threshold, you replay candidate models and policies against your recorded snapshots — seeing the exact individual decisions that would flip before a single live user is affected.
+- **Live streaming calibration.** When real-world outcomes arrive hours or days later (chargebacks, dispute resolutions, churn events), you attach them by `decision_id`. Thyme continuously computes Brier score and 10-bin Expected Calibration Error (ECE) by model version and alerts you the moment confidence stops matching reality.
+
+## Putting the thesis to the test
+
+Everything in Parts 1 through 4 makes a concrete engineering claim: compact streaming state should beat both stateless calls and raw history dumps on real data, and calibration plus replay should matter when comparing models.
+
+In [Part 5: Does Windowed State Actually Improve System One Decisions? We Measured It](/blog/does-state-improve-decisions), we test that claim across **1,000 held-out public card-fraud transactions (12,000 live model calls)** on two System One models — including the exact case where a second model's uncalibrated probabilities broke precision despite strong AUROC.

@@ -10,6 +10,7 @@ export interface BlogPostMeta {
   author: string;
   kind: "blog" | "case-study";
   series?: string;
+  order?: number;
   tags: string[];
   readingTime: string;
   canonical?: string;
@@ -54,6 +55,10 @@ function readMetaForSlug(slug: string, fallbackTitle: string, fallbackDesc: stri
   const fm = parseFrontmatter(raw);
   const kind = fm.kind === "case-study" ? "case-study" : "blog";
   const tags = Array.isArray(fm.tags) ? fm.tags : [];
+  const parsedOrder =
+    typeof fm.order === "string" && fm.order.trim() !== ""
+      ? Number.parseInt(fm.order, 10)
+      : undefined;
   return {
     slug,
     title: typeof fm.title === "string" && fm.title ? fm.title : fallbackTitle,
@@ -62,6 +67,7 @@ function readMetaForSlug(slug: string, fallbackTitle: string, fallbackDesc: stri
     author: typeof fm.author === "string" && fm.author ? fm.author : "Samuel Jenkins",
     kind,
     series: typeof fm.series === "string" ? fm.series : undefined,
+    order: parsedOrder !== undefined && Number.isFinite(parsedOrder) ? parsedOrder : undefined,
     tags,
     readingTime: typeof fm.readingTime === "string" ? fm.readingTime : estimateReadingTime(raw),
     canonical: typeof fm.canonical === "string" ? fm.canonical : undefined,
@@ -74,7 +80,13 @@ export function getAllBlogPosts(): BlogPostMeta[] {
     const slug = entry.info.path.replace(/\.mdx?$/, "");
     return readMetaForSlug(slug, slug, "");
   });
-  return posts.sort((a, b) => (a.date < b.date ? 1 : -1));
+  return posts.sort((a, b) => {
+    // Respect explicit reading-series order first so Intro -> Benchmark -> Case Study flows in sequence.
+    if (a.order !== undefined && b.order !== undefined) return a.order - b.order;
+    if (a.order !== undefined) return -1;
+    if (b.order !== undefined) return 1;
+    return a.date < b.date ? 1 : -1;
+  });
 }
 
 export function getBlogEntry(slug: string) {
@@ -82,4 +94,17 @@ export function getBlogEntry(slug: string) {
   if (!entry) return null;
   const meta = readMetaForSlug(slug, slug, "");
   return { meta, body: entry.body, toc: entry.toc };
+}
+
+export function getAdjacentBlogPosts(slug: string): {
+  prev: BlogPostMeta | null;
+  next: BlogPostMeta | null;
+} {
+  const all = getAllBlogPosts();
+  const idx = all.findIndex((p) => p.slug === slug);
+  if (idx === -1) return { prev: null, next: null };
+  return {
+    prev: idx > 0 ? all[idx - 1] : null,
+    next: idx < all.length - 1 ? all[idx + 1] : null,
+  };
 }

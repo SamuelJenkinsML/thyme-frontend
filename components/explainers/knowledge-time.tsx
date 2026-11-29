@@ -15,13 +15,13 @@ const BEATS = [
     id: "live",
     label: "Live decision at 23:30",
     caption:
-      "At 23:30 UTC, Thyme serves spend_24h = $880 from RocksDB and records the exact decision snapshot plus commit timestamp known_at = 23:30.",
+      "At 23:30 UTC, Thyme serves spend_24h = $880 from its live feature store and records the exact decision snapshot alongside commit timestamp known_at = 23:30.",
   },
   {
     id: "late",
     label: "Late event arrives at 23:45",
     caption:
-      "Fifteen minutes later, an offline POS settlement arrives late with event_time = 23:15 ($320). Iceberg appends a new bitemporal row stamped known_at = 23:45.",
+      "Fifteen minutes later, an offline POS settlement arrives late with event_time = 23:15 ($320). Thyme appends a new bitemporal record stamped known_at = 23:45 without overwriting history.",
   },
   {
     id: "event-time",
@@ -33,7 +33,7 @@ const BEATS = [
     id: "knowledge-time",
     label: "Knowledge-time replay (as_of='known')",
     caption:
-      "Thyme's as_of='known' filters rows by known_at <= 23:30, reproducing spend_24h = $880 byte-for-byte so backtests and audits stay honest.",
+      "Thyme's as_of='known' filters history by known_at <= 23:30, reproducing spend_24h = $880 byte-for-byte so backtests and audits stay honest.",
   },
 ];
 

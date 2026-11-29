@@ -1,0 +1,84 @@
+---
+title: "What Is Thyme? Live Context and Defensible Decisions in One Layer"
+description: "A plain-English tour of what Thyme does, what features it ships out of the box, and how one declarative context layer serves classical ML, LLM agents, and System One models like Jev."
+date: "2026-11-29"
+author: "Samuel Jenkins"
+kind: "blog"
+series: "Intro to Thyme · Part 1"
+order: 1
+tags: ["intro", "feature-platform", "decisions", "streaming"]
+canonical: "https://realthyme.io/blog/what-is-thyme"
+status: "ready"
+---
+
+Most production AI systems fail for a surprisingly mundane reason: the model gets the wrong facts, or gets yesterday's facts, and nobody can prove afterwards what it actually saw.
+
+Classical fraud scorers run into this when a nightly batch table misses five suspicious card attempts from the last ten minutes. Customer-support agents run into it when they pull a stale account tier or drown in thirty pages of raw chat history. Fast typed decision models — System One models such as Jev — run into it even harder, because they are built to judge a compact snapshot of current state in a single pass.
+
+Thyme is a **streaming feature and decision platform** built to solve both halves of that problem in one place: keeping live entity context continuously up to date for every model your business runs, and recording every decision with the exact snapshot it saw so you can audit, replay, and calibrate it later.
+
+## One context layer, three kinds of consumers
+
+Teams often end up running one stack for classical ML, another set of ad-hoc tools for LLM agents, and custom glue code for risk or routing models. Under the hood, all three consumers are asking for the same thing: accurate, up-to-date facts about a customer, card, merchant, or account right now.
+
+In Thyme, you declare your data sources and transformations once in Python. A compiled Rust streaming engine maintains those features continuously as events arrive, and serves the exact same definitions to three kinds of consumers:
+
+- **Classical ML models** reading numeric feature vectors at low latency (measured under 5 ms p99 online read latency on our fraud workload).
+- **LLM agents** pulling concise, current entity facts instead of scanning operational databases or stuffing raw event logs into prompts.
+- **System One models** (such as TypeSafe AI's Jev, or open decision models) asking typed questions against compact state and turning probabilities into deterministic actions.
+
+<OneLayerThreeConsumersExplainer />
+
+Because the context layer is decoupled from any single model vendor, you can start with a gradient-boosted tree, add an LLM workflow, or evaluate a System One model next quarter without rebuilding your feature pipelines or losing your historical record.
+
+## What you actually write
+
+The surface area is intentionally small. Instead of coordinating separate stream-processing jobs, batch backfill scripts, serving caches, and logging tables, you describe datasets, windowed pipelines, and optional decision policies in one Python codebase:
+
+```python
+@dataset(version=1, index=True)
+class CustomerContext:
+    customer_id: str = field(key=True)
+    contacts_10m: int = field()
+    failed_payments_1h: int = field()
+    spend_24h: float = field()
+    timestamp: datetime = field(timestamp=True)
+
+    @pipeline(version=1)
+    @inputs(CustomerEvent)
+    def compute(cls, events):
+        return events.groupby("customer_id").aggregate(
+            contacts_10m=Count(window="10m", where=col("kind") == "support"),
+            failed_payments_1h=Count(window="1h", where=col("status") == "declined"),
+            spend_24h=Sum(of="amount", window="24h"),
+        )
+```
+
+From that single declaration, Thyme handles live windowed aggregation, online serving, historical point-in-time reads, and schema versioning. If you also want Thyme to drive a typed decision on top of those features, you declare the question (`@judge`) and the deterministic business rule (`@policy`) right beside the features — keeping model probabilities cleanly separated from the actions your business allows.
+
+## What ships in the box
+
+Rather than assembling five or six disconnected tools, Thyme gives you six integrated capabilities under one contract:
+
+1. **Unified streaming and static sources.** Ingest continuous event streams alongside slowly changing reference tables (like merchant tiers or account profiles) using one typed SDK.
+2. **One definition online and offline.** The same pipeline definition drives live serving and historical training or evaluation datasets. In our AWS reliability runs, online and offline feature values matched with 1.0 parity through live partition takeovers.
+3. **Bitemporal history (event time and knowledge time).** Standard feature stores only track *when an event happened*, which means a late-arriving payment quietly rewrites historical evaluations. Thyme also tracks *when the system knew it*, so backtests and audits can reproduce the exact state available at the moment a decision ran.
+4. **Synchronous decision records and Decision Memory.** When a decision fires, Thyme records the sealed input snapshot, canonical state hash, model version, returned probabilities, and final policy action before returning to the caller. Those records can even feed back into live sliding windows — for example, counting how many times a card was stepped up in the last 24 hours.
+5. **Offline policy replay and live calibration.** Because every decision's inputs and probabilities are recorded, you can replay a new threshold or a candidate model against past moments before touching live traffic, and continuously track Brier score and Expected Calibration Error (ECE) as delayed outcomes like chargebacks arrive.
+6. **Built-in lifecycle and observability.** Features are versioned, inspectable, and monitored for freshness, serving latency, and calibration drift from day one — rather than bolted on after an incident.
+
+## How Thyme deploys and where your data stays
+
+Data boundaries matter just as much as the API, especially for payments, lending, insurance, and regulated agent workflows. Thyme never puts customer events or decision records into a shared multi-tenant database.
+
+<DeploymentBoundaryExplainer />
+
+You can run Thyme in three deployment models depending on where you are:
+
+- **Local and self-hosted:** Run the full platform on your laptop for local development and evaluation, or inside your own cloud environment with zero data leaving your infrastructure.
+- **Dedicated single-tenant Cloud:** Provision an isolated single-tenant workspace in EU or US regions. Events, feature state, and decision records stay strictly inside your dedicated stack, and you bring your own model API keys.
+- **Enterprise VPC (BYOC):** Deploy inside your own VPC so no customer event, feature value, or decision record ever crosses out of your network — and live serving keeps running even if any external control link drops.
+
+## Where to go next
+
+If you want to understand why this layer matters even as LLMs and coding agents get stronger, continue to [Part 2: Why Feature Platforms Still Matter in the Age of Agents](/blog/why-feature-platforms-still-matter). If you are weighing building your own stack against buying a platform, jump straight to [Part 3: Why Teams Outgrow DIY Feature Stacks](/blog/why-teams-outgrow-diy-feature-stacks) — or skip ahead to our [1,000-transaction Sparkov benchmark](/blog/does-state-improve-decisions) to see the measured numbers.
