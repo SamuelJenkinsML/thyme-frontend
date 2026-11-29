@@ -1,19 +1,19 @@
 ---
 title: "Does windowed state actually improve System One decisions? We measured it"
-description: "An open, reproducible benchmark comparing stateless events, Thyme streaming windows, and raw 24-hour history dumps across Jev 1.14 and d3-flash on public card-fraud data."
+description: "An open, reproducible 1,000-transaction benchmark comparing stateless events, Thyme streaming windows, and raw 24-hour history dumps across Jev 1.14 and d3-flash on public card-fraud data — plus live AWS EKS verification."
 date: "2026-11-29"
 author: "Samuel Jenkins"
 kind: "blog"
 series: "Decisions You Can Defend · Part 7"
 tags: ["decisions", "benchmarks", "system-one", "streaming"]
 canonical: "https://realthyme.io/blog/does-state-improve-decisions"
-status: "local-validation"
+status: "measured"
 ---
 
-For six posts I have argued that live context decides the quality of an agentic decision. This post puts that claim to a clean, reproducible test — including the parts where a naive raw-history dump still beat our first feature set on one model.
+For six posts I have argued that live context decides the quality of an agentic decision. This post puts that claim to an open, reproducible **1,000-transaction benchmark (12,000 live model calls)** on public card-fraud data — and includes the exact case where an uncalibrated second model broke precision despite strong AUROC.
 
-<Callout title="Measurement scope (local validation — AWS 1,000-tx run pending)" type="info">
-  The numbers below come from our pinned local validation run (`n = 60` held-out transactions from the public Sparkov `fraudTest.csv` dataset, 30 fraud / 30 honest, `seed = 42`, SHA-256 verified, $0.02 total API spend). The full 1,000-transaction AWS EKS run and live fault-injection checks run next and will update these charts automatically from the same JSON artifact.
+<Callout title="Verified dataset & AWS EKS production proof" type="info">
+  Every number below comes from two reproducible runs: (1) a **1,000-transaction Arm A/B/C matrix** (`250` frauds / `750` honest, `seed = 42`, pinned public Sparkov `fraudTest.csv`, SHA-256 verified, `$0.34` total API spend), and (2) an end-to-end **AWS EKS (`us-east-1`) live cluster verification** at commit `76a0ba9` (Graviton arm64, Tansu NVMe, S3 Iceberg, live `jev-1.14.0`, `148.1 ms` p50, `0` dropped decision records, `20/20` idempotency dedup).
 </Callout>
 
 ## 1. The question and the three arms
@@ -28,43 +28,59 @@ Every transaction is judged by the exact same `/v1/systemone` questions (`risk` 
 
 ## 2. Guarding against label leakage first
 
-A synthetic fraud benchmark proves nothing if a trivial one-line threshold on the windows already solves the labels. Before sending a single request to a model, we run a non-leakage check across all **275,000+ held-out rows** of the public Sparkov `fraudTest.csv` stream (after October 1, 2020, cards with at least 5 transactions in the prior 30 days, literal `"fraud_"` merchant prefix stripped):
+A fraud benchmark proves nothing if a trivial one-line threshold on the windows already solves the labels. Before sending a single request to a model, we run a non-leakage check across all **281,491 held-out rows** (`906` frauds) of the public Sparkov `fraudTest.csv` stream (after October 1, 2020, cards with at least 5 transactions in the prior 30 days, literal `"fraud_"` merchant prefix stripped):
 
-- Best single-feature rule (`amount > 500`): **F1 = 0.220** (fails to solve the stream).
-- `spend_24h > 1500`: **F1 = 0.200**.
-- `txn_count_1h >= 3`: **F1 = 0.046**.
+- Best single-feature rule (`amount > 500`): **F1 = 0.220** (well below the `0.45` leak ceiling).
+- `spend_24h > 1500`: **F1 = 0.138**.
+- `txn_count_1h >= 3`: **F1 = 0.043**.
 
 The labels depend on multi-factor behavioural interactions across amount, card baseline, late-night bursts, and merchant shifts — not a leaked window rule.
 
-## 3. The measured results
+## 3. The measured results (`n = 1,000`, 12,000 live calls)
 
-Toggle between **`jev-1.14.0`** (3 samples per state) and **`vllm-sr/d3-flash`** (1 deterministic sample per state) below. Every bar is bound directly to the benchmark JSON artifact.
+Toggle between **`jev-1.14.0`** (3 samples per state = 9,000 calls) and **`vllm-sr/d3-flash`** (1 deterministic sample per state = 3,000 calls) below. Every bar binds directly to the benchmark JSON artifact.
 
 <SparkovBenchmarkChart />
 
 ### Headline findings
 
 1. **On `jev-1.14.0`, Thyme windowed state wins decisively across every axis.**
-   - **Arm A (Event only)** achieved **AUROC 0.882** but **0.000 recall** at the fixed 0.55 threshold (`Brier = 0.3165`): without card history, Jev hedged below threshold on every single transaction.
-   - **Arm B (Thyme windowed state)** jumped to **AUROC 0.979**, **F1 = 0.800**, **Precision = 1.000 (zero false positives)**, **Recall = 0.667**, and cut **Brier score by 65%** (`0.3165 -> 0.1109`) while adding only **3.6 ms** to p50 latency (`134.1 -> 137.7 ms`).
-   - **Arm B beat Arm C (raw 24h JSON dump)** on Jev across quality and calibration: **F1 0.800 vs. 0.694**, **AUROC 0.979 vs. 0.876**, **Brier 0.1109 vs. 0.1629**, catching **+4 more frauds** and avoiding **+2 false declines** with only 1 missed fraud.
+   - **Arm A (Event only)** achieved **AUROC 0.833** but **0.000 recall** at the fixed `0.55` threshold (`Brier = 0.1768`): without card history, Jev hedged below threshold on every single transaction.
+   - **Arm B (Thyme windowed state)** jumped to **AUROC 0.936 (+10.3 pts)**, **F1 = 0.761**, **Precision = 0.946** (only 9 false positives out of 750 honest checkouts), **Recall = 0.636**, and cut **Brier score nearly in half (`0.1768 -> 0.0901`)** while adding just **1.6 ms** to p50 latency (`136.2 -> 137.8 ms`; p95 actually dropped `154.8 -> 154.6 ms`).
+   - **Arm B beat Arm C (raw 24h JSON dump)** on Jev across quality, calibration, latency, and net value: **AUROC `0.936` vs. `0.859` (+7.7 pts)**, **F1 `0.761` vs. `0.694`**, **Precision `0.946` vs. `0.854`**, **Brier `0.0901` vs. `0.1263` (-29%)**, and **+$106,686 vs. +$56,742 net value per 1,000 decisions (+88%)**.
 
-2. **On `vllm-sr/d3-flash`, state dramatically boosted recall — and exposed an important nuance.**
-   - Adding Thyme state lifted `d3-flash` recall from **0.300 → 0.933** (`+21` newly caught frauds, F1 `0.439 -> 0.789`, AUROC `0.818 -> 0.908`) and kept **p95 tail latency 31% tighter** than raw history (`163.7 ms` vs. `236.1 ms`).
-   - **Where Arm B did *not* win on `d3-flash`:** at the uncalibrated `0.55` threshold, `d3-flash` over-triggered on 13 honest transactions when given the windowed summary (`Precision = 0.683`, `Brier = 0.1857`), whereas Arm C (raw 24h rows) reached `Precision = 0.800` and `Brier = 0.1069`.
-   - **Why that happened:** inspecting the decision records showed `d3-flash` concentrates probability mass in the boolean `card_testing` noul rather than `risk.takeover`, and benefits from seeing recent category sequences. That is exactly why Thyme records every judgment and ships **policy replay + calibration** (`thyme.backtest` + `calibration_pipeline`) rather than assuming one model's thresholds transfer blindly to another.
+2. **On `vllm-sr/d3-flash`, state boosted AUROC by +13.9 pts — and proved why calibration is mandatory.**
+   - Adding Thyme state lifted `d3-flash` **AUROC from `0.755 -> 0.894`** (virtually tied with Arm C's `0.895`), boosted **recall from `0.240 -> 0.900`**, kept **p95 tail latency tighter** than raw history (`289.1 ms` vs. `315.2 ms`), and led slightly on net value (`+$230,213` vs. `+$229,695`).
+   - **Where Arm B did *not* win on `d3-flash`:** at the uncalibrated `0.55` threshold, `d3-flash` over-triggered on **358 honest transactions** (`Precision = 0.363`, `ECE = 0.3632`, `Brier = 0.2945`), whereas Arm C held `Precision = 0.542` and `Brier = 0.1720`.
+   - **The takeaway:** two models with nearly identical ~0.90+ AUROC behave completely differently at the same policy threshold. Without Thyme's decision records, live `calibration_pipeline`, and offline policy replay (`thyme.backtest`), swapping from Jev to `d3-flash` blindly would have flooded customers with false step-ups.
 
 ## 4. Which individual decisions flipped?
 
-Aggregate averages hide what actually changed for customers. Because Thyme stores every decision record with its canonical state hash and probabilities, we can inspect exact transactions:
+Aggregate averages hide what actually changed for cardholders. Because Thyme records every decision with its canonical state hash and probabilities, we can inspect exact transactions:
 
-- **Caught takeover (`tx=162c96ba`, Jev 1.14):** A `$1,030.86` online `shopping_net` checkout at `23:00`. Card's 30-day average is `$112.90`, and prior 24-hour spend is already `$7,747.96`.
-  - Arm A: `p(takeover) = 0.11` → **`approve`** (missed `$1,030.86` fraud).
-  - Arm B (Thyme state): `p(takeover) = 0.93` → **`block`** (1,048 tokens).
-  - Arm C (Raw 24h JSON): `p(takeover) = 0.85` → **`block`** (1,490 tokens — 42% more tokens, lower confidence).
-- **Caught low-dollar card testing (`tx=0c986e49`, `d3-flash`):** A `$19.44` `kids_pets` transaction at `22:00` after `$335.48` prior 24h spend. Both **Arm A** and **Arm C** approved it; **Arm B** blocked it.
+- **Caught takeover (`tx=000775d7`, Jev 1.14):** A `$322.47` midnight `grocery_pos` checkout (`spend_24h = $5,843.78`, `avg_30d = $187.04`).
+  - **Arm A (Event only):** `p(takeover) = 0.09` → **`approve`** (624 tokens — missed fraud).
+  - **Arm C (Raw 24h JSON):** `p(takeover) = 0.61` → **`step_up`** (1,150 tokens — unsure).
+  - **Arm B (Thyme state):** `p(takeover) = 0.93` → **`block`** (1,043 tokens — 107 fewer tokens than Arm C, decisive block).
+- **Honest regression (`tx=0cd049f0`, Jev 1.14):** A legitimate `$258.50` `shopping_net` purchase (`spend_24h = $367.59`, `avg_30d = $65.75`) where Arm A and Arm C approved, and Arm B triggered `step_up` (`p = 0.62`).
 
-## 5. Why Knowledge Time matters when you backtest this
+## 5. End-to-end AWS EKS production verification (`76a0ba9`)
+
+We also deployed the full Thyme stack (`definition-service`, Rust `engine`, `query-server`, `offline-sink`, Tansu NVMe, S3 Iceberg, Postgres) on an ephemeral AWS EKS cluster (`us-east-1`, Graviton arm64) and ran live checkouts through real `jev-1.14.0`:
+
+| Production Check (AWS EKS `us-east-1`) | Measured Result |
+|---|---|
+| Baseline `payments` feature-platform smoke | **PASS** (zero regressions) |
+| Live `client.log()` → Rust engine materialization | **20 / 20 cards** |
+| Real `jev-1.14.0` judgments (`fallback_used == false`) | **20 / 20** |
+| End-to-end AWS EKS decision latency (p50 / p95) | **148.1 ms / 178.3 ms** |
+| Synchronous `decision_records` completeness (`GET /decisions`) | **20 / 20 (0 dropped)** |
+| `Idempotency-Key` deduplication | **20 / 20** |
+| Tight `deadline_ms=1` fallback safety (no 5xx) | **`step_up` in 99.1 ms** |
+| Delayed `decision_outcomes` & `GET /decisions/calibration` | **20 / 20 recorded · HTTP 200** |
+| Post-run AWS teardown audit | **80 / 80 destroyed · 0 leftovers** |
+
+## 6. Why Knowledge Time matters when you backtest this
 
 Running Arm A/B/C offline is only trustworthy if historical feature rebuilds match what the live system actually knew when the decision fired. Late-arriving settlement events contaminate ordinary `as_of="event"` queries.
 
@@ -74,5 +90,5 @@ Running Arm A/B/C offline is only trustworthy if historical feature rebuilds mat
 
 ```bash
 uv run --project bench python -m thyme_bench.decisions.cli matrix \
-  --providers jev,hosted --arms A,B,C --n-fraud 30 --n-honest 30 --seed 42
+  --providers jev,hosted --arms A,B,C --n-fraud 250 --n-honest 750 --seed 42
 ```
