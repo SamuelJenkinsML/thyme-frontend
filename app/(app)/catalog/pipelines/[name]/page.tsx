@@ -60,9 +60,6 @@ export default async function PipelineDetailPage({ params }: Props) {
               <Badge variant="outline">max_lateness {spec.pipeline_spec.max_lateness}</Badge>
             )}
           </div>
-          <p className="text-xs text-muted-foreground font-mono">
-            replaylog: {spec.replaylog_topic}
-          </p>
         </CardContent>
       </Card>
 

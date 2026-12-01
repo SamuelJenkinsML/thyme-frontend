@@ -57,7 +57,6 @@ export function JobsTable() {
                 <Link
                   href={`/catalog/pipelines/${encodeURIComponent(pipelineName)}`}
                   className="hover:text-primary transition-colors underline-offset-4 hover:underline"
-                  title={spec.replaylog_topic ? `replaylog: ${spec.replaylog_topic}` : undefined}
                 >
                   {job.name}
                 </Link>
