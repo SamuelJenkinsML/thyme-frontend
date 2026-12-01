@@ -118,7 +118,6 @@ export interface JobSpec {
   partition_count: number;
   input_topic: string;
   output_topic: string;
-  replaylog_topic: string;
   pipeline_spec: {
     operators: PipelineOperator[];
     max_lateness?: string;
