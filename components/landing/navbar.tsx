@@ -25,6 +25,7 @@ export function Navbar() {
           <SolutionsDropdown />
           <a href="/#architecture" className="text-thyme-ink/70 hover:text-thyme-ink transition-colors text-[0.95rem]">Architecture</a>
           <a href="/#performance" className="text-thyme-ink/70 hover:text-thyme-ink transition-colors text-[0.95rem]">Performance</a>
+          <Link href="/blog" className="text-thyme-ink/70 hover:text-thyme-ink transition-colors text-[0.95rem]">Blog</Link>
           <Link href="/docs" className="text-thyme-ink/70 hover:text-thyme-ink transition-colors text-[0.95rem]">Docs</Link>
           <a href="https://github.com/SamuelJenkinsML/thyme-sdk" target="_blank" rel="noopener noreferrer" className="text-thyme-ink/70 hover:text-thyme-ink transition-colors text-[0.95rem]">SDK</a>
           <a href="mailto:support@realthyme.io" className="bg-thyme-ink text-thyme-cream px-5 py-2 rounded-full hover:bg-thyme-ink-2 transition-colors text-[0.95rem]">
@@ -60,6 +61,7 @@ export function Navbar() {
           </div>
           <a href="/#architecture" className="text-thyme-ink/70 py-2" onClick={() => setOpen(false)}>Architecture</a>
           <a href="/#performance" className="text-thyme-ink/70 py-2" onClick={() => setOpen(false)}>Performance</a>
+          <Link href="/blog" className="text-thyme-ink/70 py-2" onClick={() => setOpen(false)}>Blog</Link>
           <Link href="/docs" className="text-thyme-ink/70 py-2" onClick={() => setOpen(false)}>Docs</Link>
           <a href="https://github.com/SamuelJenkinsML/thyme-sdk" target="_blank" rel="noopener noreferrer" className="text-thyme-ink/70 py-2" onClick={() => setOpen(false)}>SDK</a>
           <a href="mailto:support@realthyme.io" className="bg-thyme-ink text-thyme-cream px-5 py-3 rounded-full mt-2 text-center">Book a Demo</a>

@@ -1,0 +1,15 @@
+export { BlueprintBox, BlueprintFrame, MetricPill, ParticleBus, explainerTokens, getPalette } from "./primitives";
+export type { BeatSpec, ExplainerTheme, SemanticRole } from "./primitives";
+export { StateVsStatelessExplainer } from "./state-vs-stateless";
+export type { ArmExampleMetrics } from "./state-vs-stateless";
+export { KnowledgeTimeExplainer } from "./knowledge-time";
+export { DecisionMemoryLoopExplainer } from "./decision-memory-loop";
+export { ArmBenchmarkChart } from "./arm-benchmark-chart";
+export type { ArmComparisonRecord, ArmMetricRecord, ProviderMatrixData } from "./arm-benchmark-chart";
+export { OneLayerThreeConsumersExplainer } from "./one-layer-three-consumers";
+export { DeploymentBoundaryExplainer } from "./deployment-boundary";
+export { ThreeContextSourcesExplainer } from "./three-context-sources";
+export { DiyGlueExplosionExplainer } from "./diy-glue-explosion";
+export { CategoryComparisonExplainer } from "./category-comparison";
+export { ContextRotExplainer } from "./context-rot";
+export { DecisionRecordAnatomyExplainer } from "./decision-record-anatomy";
